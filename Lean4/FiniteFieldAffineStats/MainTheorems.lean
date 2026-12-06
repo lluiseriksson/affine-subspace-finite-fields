@@ -684,9 +684,64 @@ theorem f3_master_fourier_nonneg_and_stability (p N : Int) (hlo : N ≤ 3 * p) (
   rw [hsplit]
   omega
 
--- ============================================================================
--- Section 4: Theorem 4 — Sharp q-Ary Weighted Bonferroni Kernel & Induction
--- ============================================================================
+/-- (15b) Global stability on outer density intervals `[0, 1/3]` and `[2/3, 1]`:
+    Both `(1/3)*(1-3α)*(2-3α)` (on `[0, 1/3]`) and `2/3 - 6α(1-α)^2` (on `[2/3, 1]`)
+    dominate `(3/2)*(α - 1/3)^2` globally! -/
+theorem f3_global_stability_outer_lo (p N : Int) (hp : 0 ≤ p) (hlo : 3 * p ≤ N) :
+    3 * (3 * p - N) * (3 * p - N) ≤ 6 * (N - 3 * p) * (2 * N - 3 * p) := by
+  have hid : 6 * (N - 3 * p) * (2 * N - 3 * p) - 3 * (3 * p - N) * (3 * p - N) =
+      9 * (N - 3 * p) * (N - p) := by
+    let e1 : BExpr := c 6 * (Y - c 3 * X) * (c 2 * Y - c 3 * X) - c 3 * (c 3 * X - Y) * (c 3 * X - Y)
+    let e2 : BExpr := c 9 * (Y - c 3 * X) * (Y - X)
+    exact bexpr_eq_of_norm p N e1 e2 (by decide)
+  have hpos : 0 ≤ 9 * (N - 3 * p) * (N - p) :=
+    Int.mul_nonneg (Int.mul_nonneg (by omega) (by omega)) (by omega)
+  omega
+
+theorem f3_global_stability_outer_hi (p N : Int) (hlo : 2 * N ≤ 3 * p) (hhi : p ≤ N) :
+    (3 * p - N) * (3 * p - N) * N ≤ 4 * N * N * N - 36 * p * (N - p) * (N - p) := by
+  have hid : 4 * N * N * N - 36 * p * (N - p) * (N - p) - (3 * p - N) * (3 * p - N) * N =
+      3 * (N - p) * (4 * (3 * p - 2 * N) * (3 * p - 2 * N) +
+        9 * (3 * p - 2 * N) * (N - p) + 3 * (N - p) * (N - p)) := by
+    let U : BExpr := Y - X
+    let V : BExpr := c 3 * X - c 2 * Y
+    let e1 : BExpr := c 4 * Y * Y * Y - c 36 * X * U * U - (c 3 * X - Y) * (c 3 * X - Y) * Y
+    let e2 : BExpr := c 3 * U * (c 4 * V * V + c 9 * V * U + c 3 * U * U)
+    exact bexpr_eq_of_norm p N e1 e2 (by decide)
+  have hU : 0 ≤ N - p := by omega
+  have hV : 0 ≤ 3 * p - 2 * N := by omega
+  have h1 : 0 ≤ 4 * (3 * p - 2 * N) * (3 * p - 2 * N) :=
+    Int.mul_nonneg (Int.mul_nonneg (by omega) hV) hV
+  have h2 : 0 ≤ 9 * (3 * p - 2 * N) * (N - p) :=
+    Int.mul_nonneg (Int.mul_nonneg (by omega) hV) hU
+  have h3 : 0 ≤ 3 * (N - p) * (N - p) :=
+    Int.mul_nonneg (Int.mul_nonneg (by omega) hU) hU
+  have htot : 0 ≤ 3 * (N - p) * (4 * (3 * p - 2 * N) * (3 * p - 2 * N) +
+      9 * (3 * p - 2 * N) * (N - p) + 3 * (N - p) * (N - p)) :=
+    Int.mul_nonneg (Int.mul_nonneg (by omega) hU) (by omega)
+  omega
+
+/-- (15c) Exact Case 2 ceiling on `[2/3, 1]`: `6α(1 - α)^2 ≤ 4/9`, i.e., `2/3 - 6α(1-α)^2 ≥ 2/9`. -/
+theorem f3_case2_upper_four_ninths (p N : Int) (hlo : 2 * N ≤ 3 * p) (hhi : p ≤ N) :
+    54 * p * (N - p) * (N - p) ≤ 4 * N * N * N := by
+  have hid : 4 * N * N * N - 54 * p * (N - p) * (N - p) =
+      4 * (3 * p - 2 * N) * (3 * p - 2 * N) * (3 * p - 2 * N) +
+      36 * (3 * p - 2 * N) * (3 * p - 2 * N) * (N - p) +
+      54 * (3 * p - 2 * N) * (N - p) * (N - p) := by
+    let U : BExpr := Y - X
+    let V : BExpr := c 3 * X - c 2 * Y
+    let e1 : BExpr := c 4 * Y * Y * Y - c 54 * X * U * U
+    let e2 : BExpr := c 4 * V * V * V + c 36 * V * V * U + c 54 * V * U * U
+    exact bexpr_eq_of_norm p N e1 e2 (by decide)
+  have hU : 0 ≤ N - p := by omega
+  have hV : 0 ≤ 3 * p - 2 * N := by omega
+  have h1 : 0 ≤ 4 * (3 * p - 2 * N) * (3 * p - 2 * N) * (3 * p - 2 * N) :=
+    Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg (by omega) hV) hV) hV
+  have h2 : 0 ≤ 36 * (3 * p - 2 * N) * (3 * p - 2 * N) * (N - p) :=
+    Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg (by omega) hV) hV) hU
+  have h3 : 0 ≤ 54 * (3 * p - 2 * N) * (N - p) * (N - p) :=
+    Int.mul_nonneg (Int.mul_nonneg (Int.mul_nonneg (by omega) hV) hU) hU
+  omega
 
 /-- (16) Sharp `r(L) = 2` extremal polynomial identity for ALL `q ≥ 2` and `2 ≤ m1, m2 ≤ q`:
     `(q^2 + 1)*(m1 + m2) - 2*q*m1*m2 - 2*q = (q - m1)*(q*m2 - 1) + (q - m2)*(q*m1 - 1) ≥ 0`. -/
@@ -798,31 +853,26 @@ theorem qary_c1_lt_inv_qd (q d j : Nat) (hq : 2 ≤ q) (hd : 1 ≤ d) (_hj : 1 �
       Int.mul_sub, Int.mul_one]
   omega
 
-/-- (21) Exact closed-form base case `R_q(1) = 1/q`. -/
+/-- (21) Exact closed-form base case `R_q(1) = 1/q` for `R_q(m) = L_q(m) + q^{-m}*(1 - m*(q-1)*alpha + q*B)`.
+    Cleared by `q`: `((q - 1)*alpha - q*B) + (1 - (q - 1)*alpha + q*B) = 1` identically for ALL `q ≥ 2`! -/
 theorem qary_R_base_exact (q alpha B : Int) :
-    ((q - 1) * alpha - q * B) + (1 - alpha + q * B) - (q - 2) * alpha = 1 := by
-  simp only [Int.sub_mul, Int.one_mul]
-  have h1 : 2 * alpha = alpha + alpha := by omega
+    ((q - 1) * alpha - q * B) + (1 - (q - 1) * alpha + q * B) = 1 := by
   omega
 
-/-- (22) Exact closed-form recurrence `R_q(m) = (1/q)*R_q(m-1) + ((q-1)/q)*L_q(m-1)` for ALL `q ≥ 2, m ≥ 2`. -/
+/-- (22) Exact closed-form recurrence `R_q(m) = (1/q)*R_q(m-1) + ((q-1)/q)*L_q(m-1)` for ALL `q ≥ 2, m ≥ 2`
+    with `R_q(m) = L_q(m) + q^{-m}*(1 - m*(q-1)*alpha + q*B)`. -/
 theorem qary_R_recurrence_exact (q Q m alpha B : Int) :
-    ((q * Q - 1) * alpha - q * Q * B + (1 - ((m - 1) * (q - 1) + 1) * alpha + q * B)) =
-    ((Q - 1) * alpha - Q * B + (1 - ((m - 2) * (q - 1) + 1) * alpha + q * B)) +
+    ((q * Q - 1) * alpha - q * Q * B + (1 - m * (q - 1) * alpha + q * B)) =
+    ((Q - 1) * alpha - Q * B + (1 - (m - 1) * (q - 1) * alpha + q * B)) +
     (q - 1) * ((Q - 1) * alpha - Q * B) := by
-  have h6 : (m - 1) * (q - 1) * alpha = (m - 2) * (q - 1) * alpha + (q - 1) * alpha := by
-    have : (m - 1) * (q - 1) = (m - 2) * (q - 1) + (q - 1) := by
-      simp only [Int.sub_mul, Int.mul_sub, Int.one_mul, Int.mul_one]
-      have : 2 * q = q + q := by omega
-      omega
+  have hstep : m * (q - 1) * alpha = (m - 1) * (q - 1) * alpha + (q - 1) * alpha := by
+    have : m * (q - 1) = (m - 1) * (q - 1) + (q - 1) := by
+      simp only [Int.sub_mul, Int.one_mul]; omega
     rw [this, Int.add_mul]
-  simp only [Int.add_mul, Int.sub_mul, Int.mul_sub, Int.mul_one, Int.one_mul]
+  rw [hstep]
+  simp only [Int.sub_mul, Int.mul_sub, Int.mul_one, Int.one_mul]
   have h1 : q * (Q * B) = q * Q * B := (Int.mul_assoc q Q B).symm
   have h2 : q * (Q * alpha) = q * Q * alpha := (Int.mul_assoc q Q alpha).symm
-  rw [Int.sub_mul, Int.one_mul] at h6
-  have h2q : 2 * q * alpha = q * alpha + q * alpha := by
-    have : 2 * q = q + q := by omega
-    rw [this, Int.add_mul]
   omega
 
 /-- (23) Regime 1 endpoint dominance ratio: `q^2 - q + 1 < 2 * q * (q - 1)` for all `q ≥ 2`. -/
@@ -888,11 +938,12 @@ theorem qary_regime2_parabola_at_ulo (q : Nat) (hq : 2 ≤ q) :
   simp only [eDiff, Q, c, X, eval_add, eval_sub, eval_mul, eval_const, eval_varX, hqsub] at hpos
   omega
 
-/-- (25) Exact second-order gap constant identity for ALL prime powers `q ≥ 2`. -/
+/-- (25) Exact second-order gap constant identity for ALL prime powers `q ≥ 2`:
+    `C_q - 1 / ((q - 1)^2 * (q + 1)) = (q^3 - 2*q + 1) / (2*q*(q - 1)^2*(q + 1))`. -/
 theorem qary_gap_leading_coeff_identity (q : Int) :
-    (q * q - q + 1) * (q + 1) - q * q = q * q * q - q * q + 1 := by
-  let e1 : BExpr := (X * X - X + c 1) * (X + c 1) - X * X
-  let e2 : BExpr := X * X * X - X * X + c 1
+    (q * q - q + 1) * (q + 1) - 2 * q = q * q * q - 2 * q + 1 := by
+  let e1 : BExpr := (X * X - X + c 1) * (X + c 1) - c 2 * X
+  let e2 : BExpr := X * X * X - c 2 * X + c 1
   exact bexpr_eq_of_norm q 0 e1 e2 (by decide)
 
 -- ============================================================================

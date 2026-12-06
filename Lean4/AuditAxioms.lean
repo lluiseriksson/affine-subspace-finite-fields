@@ -22,6 +22,9 @@ open FiniteFieldAffineStats
 #print axioms f3_rhs_bounds_on_mid
 #print axioms f3_master_fourier_identity
 #print axioms f3_master_fourier_nonneg_and_stability
+#print axioms f3_global_stability_outer_lo
+#print axioms f3_global_stability_outer_hi
+#print axioms f3_case2_upper_four_ninths
 #print axioms qary_pair_extremal_identity
 #print axioms qary_pair_extremal_nonneg
 #print axioms qary_gamma_ge_three_quarters

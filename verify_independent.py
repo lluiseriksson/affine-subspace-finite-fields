@@ -234,7 +234,7 @@ def check_3_affine_planes_f4_f5() -> None:
         assert 30 - g_pert >= 5
         assert Fraction(g_pert, 30) <= Fraction(5, 6)
 
-    # F_4^2: verify all s in {1, 2, 3} with union of s parallel lines + hyperoval (6-arc!)
+    # F_4^2: verify all s in {1, 2, 3} with union of s parallel lines + explicit 4-arc
     mul4 = [[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]]
     pts4 = [(x, y) for x in range(4) for y in range(4)]
     lines4 = []
@@ -245,9 +245,7 @@ def check_3_affine_planes_f4_f5() -> None:
         S_par = {i for i, (x, y) in enumerate(pts4) if x < s}
         g_par = sum(1 for ln in lines4 if sum(1 for i in ln if i in S_par) == s)
         assert Fraction(g_par, 20) == Fraction(4, 5)
-    # Check 6-point hyperoval {(0,0),(0,1),(1,0),(1,1),(2,3),(3,2)}? Let's verify exact 6-arc:
-    # Conic y = x^2 plus nucleus (0, infinity) -> in AG(2,4), {(0,0),(1,1),(2,3),(3,2),(1,0)?}
-    # Easier: find a 6-arc directly:
+    # Check 4-arc {(0,0),(1,1),(2,3),(3,2)} (no 3 points collinear)
     arc = [pts4.index((0, 0)), pts4.index((1, 1)), pts4.index((2, 3)), pts4.index((3, 2))]
     # Check no 3 collinear
     assert all(sum(1 for i in ln if i in arc) <= 2 for ln in lines4)

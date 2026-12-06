@@ -24,7 +24,7 @@ This repository contains the manuscript (`paper.tex`, `paper.pdf`), Computer Mod
    For every $n \ge 2$, $\lambda^*_3(n, 1, 1) = \lambda^*_3(n, 1, 2) = \frac{2 \cdot 3^{n-1}}{3^n - 1} \to \frac{2}{3}$, uniquely attained by affine hyperplanes (and their complements), with explicit quadratic stability $\ge \frac{3^n}{3^n - 1} \cdot \frac{3}{2}(\alpha - \frac{1}{3})^2$ on $[\frac{1}{3}, \frac{2}{3}]$ and $\ge \frac{3^n}{3^n - 1}(\frac{2}{3} - 6\alpha(1-\alpha)^2) \ge \frac{2}{9}$ on $[\frac{2}{3}, 1]$.
 
 4. **Theorem 4 (Sharp $q$-Ary Weighted Bonferroni–Fourier Kernel & Universal $O_q(q^{-2k})$ Bounds):**
-   Proves the sharp pointwise kernel constant $\gamma_q = 1 - \frac{q - 1}{q^2} = \frac{q^2 - q + 1}{q^2}$ for all $q \ge 2$ and lifts it via a $q$-adic multi-scale hierarchy to explicit finite dimension $n = d + m^*(q, k)$, $m^*(q, k) = q^k - \lfloor \frac{q^3 + q - 1}{(q - 1)^2} \rfloor$, pinning $\lambda^*_q(d, j \cdot q^k) - c_q(d, k)$ to at most $\frac{q^3 - q^2 + 1}{2q(q - 1)^2(q + 1)} q^{-2k} + O_q(q^{-3k})$.
+   Proves the sharp pointwise kernel constant $\gamma_q = 1 - \frac{q - 1}{q^2} = \frac{q^2 - q + 1}{q^2}$ for all $q \ge 2$ and lifts it via a $q$-adic multi-scale hierarchy to explicit finite dimension $n = d + m^*(q, k)$, $m^*(q, k) = q^k - \lfloor \frac{q^3 + q - 1}{(q - 1)^2} \rfloor$, pinning the asymptotic gap $\lambda^*_q(d, j \cdot q^k) - c_q(d, k)$ to at most $\frac{q^3 - 2q + 1}{2q(q - 1)^2(q + 1)} q^{-2k} + \frac{q^{-m^*(q, k) - k}}{q - 1} + O_q(q^{-3k})$.
 
 5. **Theorem 5 (Closed-Form Dimension-$(d+2)$ Bound & Pure-Rational $m = 10$ Concavity Certificates):**
    Exact dimension-$(d+2)$ bound for $k = 1$ beating dimension $d + 1$ for all $q \ge 2, d \ge 2$, plus $172$-segment pure-rational concavity certificates for $(q, k) \in \{(3, 1), (3, 2), (4, 1), (5, 1), (7, 1)\}$.
@@ -36,7 +36,7 @@ This repository contains the manuscript (`paper.tex`, `paper.pdf`), Computer Mod
 python3 verify_zero_float.py
 python3 verify_independent.py
 
-# 2. Constructive Lean 4.31.0 build & axiom audit (0 sorry, 0 warnings, 0 Classical.choice)
+# 2. Constructive Lean 4.31.0 build & axiom audit (43 theorems, 0 sorry, 0 warnings, 0 Classical.choice)
 cd Lean4 && lake build && lake env lean AuditAxioms.lean
 ```
 

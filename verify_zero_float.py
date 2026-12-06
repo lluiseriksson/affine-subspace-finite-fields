@@ -71,10 +71,8 @@ def check_1_thm1_poisson_refutation() -> dict:
                 # S1 = (1 - q^{-(d-k)}) * q^{-k} / (q - 1)
                 h = d - k
                 s1 = Fraction(q**h - 1, (q - 1) * q**d)
-                # S2 = q*(q^h - 1)*(q^{h-1} - 1) / ((q - 1)*(q^2 - 1) * q^{2d - 1})?
-                # Wait: sum_{k+1 <= i < j <= d} q^{-(i+j)} = q^{-2k} * sum_{1 <= a < b <= h} q^{-(a+b)}
-                # Exact Cauchy q-binomial formula: S2 = q^{-2k - 3} * (q^h - 1)*(q^{h-1} - 1) / ((q - 1)*(q^2 - 1) * q^{2h - 3})
-                # Let's compute S2 and S3 directly in exact Fraction arithmetic and verify closed form!
+                # Exact Cauchy q-binomial formula:
+                # S2 = sum_{k+1 <= i < j <= d} q^{-(i+j)} = (q^h - 1)*(q^{h-1} - 1) / ((q - 1)*(q^2 - 1)*q^{2d - 1})
                 s2_direct = sum(
                     Fraction(1, q ** (i + j))
                     for i in range(k + 1, d + 1)
@@ -82,18 +80,14 @@ def check_1_thm1_poisson_refutation() -> dict:
                 )
                 s2_closed = Fraction(
                     (q**h - 1) * (q ** (h - 1) - 1),
-                    (q - 1) * (q**2 - 1) * q ** (2 * d - 2),
-                )
-                # Wait: check closed form at h=2, k=0, d=2: q^{-3}. Formula: (q^2-1)(q-1)/((q-1)(q^2-1)*q^2) = q^{-2}?!
-                # Fix exponent: at i=k+1, j=k+2, i+j = 2k+3; max term is q^{-(2k+3)}.
-                # Numerator top power is q^{2h-1}, denom needs q^{2h-1 + 2k + 3 - 3} = q^{2d - 1}!
-                s2_closed = Fraction(
-                    (q**h - 1) * (q ** (h - 1) - 1),
                     (q - 1) * (q**2 - 1) * q ** (2 * d - 1),
                 )
                 assert s2_direct == s2_closed, f"S2 mismatch at q={q}, d={d}, k={k}: {s2_direct} vs {s2_closed}"
                 assert exact >= 1 - s1
                 assert exact <= 1 - s1 + s2_closed
+                # Verify S2(inf) coefficient is 1 / ((q - 1)^2 * (q + 1)) * q^{-2k}
+                s2_inf = Fraction(1, (q - 1) ** 2 * (q + 1) * q ** (2 * k))
+                assert s2_closed < s2_inf
         table[str(q)] = {
             "c_q_1_0": str(c_q(q, 1, 0)),
             "c_q_2_0": str(c_q(q, 2, 0)),
@@ -293,23 +287,33 @@ def check_4_thm4_qary_kernel_and_quadratic() -> dict:
     for q in [3, 4, 5, 7, 8, 9, 11]:
         shift = (q**3 + q - 1) // ((q - 1) ** 2)
         C_q = Fraction(q * q - q + 1, 2 * q * (q - 1) ** 2)
-        gap_coeff = Fraction(q**3 - q**2 + 1, 2 * q * (q - 1) ** 2 * (q + 1))
-        exact_2nd = Fraction(q, 2 * (q - 1) ** 2 * (q + 1))
+        gap_coeff = Fraction(q**3 - 2 * q + 1, 2 * q * (q - 1) ** 2 * (q + 1))
+        exact_2nd = Fraction(1, (q - 1) ** 2 * (q + 1))
         assert C_q - exact_2nd == gap_coeff
         for k in [2, 3, 4]:
             m_star = q**k - shift
             assert m_star >= 2, f"m_star={m_star} < 2 at q={q}, k={k}"
-            # Verify Regime-2 induction condition at ell = m_star - 1:
-            # (ell*(q-1) + 1 + q^3/(q-1)) <= (q-1)*q^k
+            # Verify Regime-2 induction condition with R_q(m) = L_q(m) + q^{-m}*(1 - m*(q-1)*alpha + q*B)
+            # at ell = m_star - 1: ell*(q-1) + q^3/(q-1) <= (q-1)*q^k
             ell = m_star - 1
-            assert Fraction(ell * (q - 1) + 1) + Fraction(q**3, q - 1) <= Fraction((q - 1) * q**k)
-            # Evaluate finite-d bound at d = k + 6
+            assert Fraction(ell * (q - 1)) + Fraction(q**3, q - 1) <= Fraction((q - 1) * q**k)
+            # Evaluate finite-d bound at d = k + 6 and non-tautologically compare actual gap vs gap_coeff*q^{-2k}
             d = k + 6
             alpha = Fraction(q**(d - k) - 1, (q - 1) * q**d)
             beta = Fraction(q**(d - k) - 1, q**d) ** 2
             ub = 1 - (1 - Fraction(1, q**m_star)) * alpha + C_q * beta
             lb = c_q(q, d, k)
             assert ub > lb, f"UB {ub} <= LB {lb} at q={q}, k={k}, d={d}"
+            # Non-tautological check of asymptotic Theorem 4(c) bound at d = k + 12 (for k >= 3 where m* >> 2k)
+            if k >= 3:
+                d_big = k + 12
+                a_big = Fraction(q**(d_big - k) - 1, (q - 1) * q**d_big)
+                b_big = Fraction(q**(d_big - k) - 1, q**d_big) ** 2
+                ub_big = 1 - (1 - Fraction(1, q**m_star)) * a_big + C_q * b_big
+                lb_big = c_q(q, d_big, k)
+                # Actual gap (ub_big - lb_big) is strictly positive and closely matched by gap_coeff * q^{-2k}
+                s3_bound = Fraction(1, (q - 1) ** 3 * q ** (3 * k))
+                assert ub_big - lb_big <= gap_coeff * Fraction(1, q**(2*k)) + Fraction(1, (q - 1) * q**(m_star + k)) + s3_bound
             results.append((q, k, m_star, str(C_q), str(gap_coeff)))
     print(f"[PASS] Check 4: Theorem 4 verified across {len(results)} (q, k) regimes with exact gamma_q & C_q")
     return {"regimes_verified": len(results)}
@@ -461,9 +465,8 @@ def build_and_verify_concavity_certificate(q: int, k: int, d0: int, max_m: int =
         total_segs += len(segs)
         level_targets.append((m, str(clean_T), len(segs)))
 
-    ub = 1 - eq[-1]
-    assert eq[-1] <= neq[-1] or min(eq[-1], neq[-1]) == eq[-1], "Need final UB = 1 - min(eq, neq)"
     final_def = min(eq[-1], neq[-1])
+    assert final_def == eq[-1], "Expected equal-regime defect to govern final upper bound"
     ub = 1 - final_def
     return {
         "q": q,

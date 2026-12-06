@@ -1,0 +1,734 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage[hyphens]{url}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\Aff}{\mathrm{Aff}}
+\newcommand{\Gr}{\mathrm{Gr}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\qbin}[3]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{#3}}
+
+\title{\bfseries Affine Subspace Statistics over General Finite Fields \texorpdfstring{$\F_q^n$}{F\_q\textasciicircum n}:\\
+Dual Bose--Burton Obstructions, Quadratic-Order \texorpdfstring{$q$}{q}-Adic Bounds,\\
+Exact Ternary Line Statistics, and Refutation of the Poisson \texorpdfstring{$1/e$}{1/e} Law}
+
+\author{Lluis Eriksson\thanks{Independent Researcher, \"Ostersund, Sweden (\texttt{editor@airr.science}). AIRR ID: \texttt{ARR-2026-65ZC55MT378338BH}. Code and Lean~4 proofs: \texttt{https://github.com/lluiseriksson/affine-subspace-finite-fields}.}}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $q \ge 2$ be a prime power, let $n \ge d \ge 1$ and $0 \le s \le q^d$ be integers, and for $A \subseteq \F_q^n$ let $\lambda^*_q(n, d, s, A)$ denote the fraction of $d$-dimensional affine subspaces ($d$-flats) $F \subseteq \F_q^n$ satisfying $|F \cap A| = s$. Define $\lambda^*_q(n, d, s) := \max_{A \subseteq \F_q^n} \lambda^*_q(n, d, s, A)$ and $\lambda^*_q(d, s) := \lim_{n \to \infty} \lambda^*_q(n, d, s)$. While prior work on affine subspace statistics has focused exclusively on the binary case $q = 2$, we establish the first systematic theory of $\lambda^*_q(d, s)$ across all finite fields $\F_q^n$ ($q \ge 2$), revealing sharp structural phase transitions between $q = 2$ and $q \ge 3$:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Universal $q$-adic dichotomy and refutation of the Poisson $1/e$ law for all $q \ge 3$:} We prove $\lambda^*_q(d, s) = 1$ if and only if $s \in \{0, q^d\}$, and for every $s = j \cdot q^k \in \{1, \dots, q^d - 1\}$ with $q \nmid j$ ($0 \le k \le d - 1$), $\lambda^*_q(d, s) \ge c_q(d, k) := \prod_{i=k+1}^d (1 - q^{-i})$. Whereas Chao, Xu, and Zakharov proved that the Poisson random set is exact over $\F_2^n$ ($\lambda^*_2(d, 1) = (1 - 2^{-d})^{2^d - 1} \to 1/e \approx 0.3679$), we show that for \emph{every} prime power $q \ge 3$ and \emph{every} $d \ge 1$,
+  \[
+    \lambda^*_q(d, 1) \ge c_q(d, 0) > \frac{q - 2}{q - 1} \ge \frac{1}{2} > \frac{4}{9} \ge (1 - q^{-d})^{q^d - 1},
+  \]
+  strictly refuting Poisson optimality across all $q \ge 3$ and yielding $\lim_{q \to \infty} \inf_{d \ge 1} \lambda^*_q(d, 1) = 1$.
+  \item \emph{Dual Bose--Burton hyperplane badness theorem and universal coprime ceiling:} Using projective duality in $\PG(d + m, q)^*$, we prove in seven lines that every $S \subseteq \F_q^{d+m}$ with $|S| = q^m s$ ($s = j \cdot q^k$, $q \nmid j$) has at least $q \cdot \frac{q^{d-k} - 1}{q - 1}$ off-target affine hyperplanes. This immediately yields exact affine-plane line statistics $\lambda^*_q(2, 1, s) = \frac{q}{q + 1}$ for all $q \ge 2$ and $1 \le s \le q - 1$, as well as the universal coprime ceiling $\lambda^*_q(d, s) \le \lambda^*_q(d + 1, d, s) \le 1 - \frac{q^d - 1}{q^{d+1} - 1} \to 1 - \frac{1}{q}$ for all $q \nmid s$, pinning down $\lambda^*_q(d, s) = 1 - \frac{1}{q} + O(q^{-2})$ even at $k = 0$ as $q \to \infty$.
+  \item \emph{Exact finite-dimension ternary line statistics and hyperplane stability:} Over $\F_3^n$, an exact finite-$n$ cancellation and $U^2$ Fourier identity resolve $\lambda^*_3(n, 1, 1) = \lambda^*_3(n, 1, 2) = \frac{2 \cdot 3^{n-1}}{3^n - 1}$ for \emph{every} $n \ge 2$ (hence $\lambda^*_3(1, 1) = \lambda^*_3(1, 2) = 2/3$), with unique affine-hyperplane extremizers and explicit quantitative quadratic stability $\ge \frac{3^n}{3^n - 1} \cdot \frac{3}{2}(\alpha - \frac{1}{3})^2$.
+  \item \emph{Sharp $q$-ary weighted Bonferroni--Fourier kernel and universal quadratic-order bounds:} We prove a pointwise weighted Bonferroni inequality over $\Gr_q(d + m, r)$ with exact constant $\gamma_q = 1 - \frac{q - 1}{q^2} = \frac{q^2 - q + 1}{q^2}$ for every $q \ge 2$, and lift it via a $q$-adic multi-scale hierarchy to show that for all $q \ge 3$, $k \ge 2$ (and $q = 2$, $k \ge 4$) and all $d > k$,
+  \[
+    \lambda^*_q(d, j \cdot q^k) \le 1 - \bigl(1 - q^{-m^*}\bigr)\frac{1 - q^{-(d-k)}}{q - 1} q^{-k} + \frac{q^2 - q + 1}{2q(q - 1)^2}\bigl(1 - q^{-(d-k)}\bigr)^2 q^{-2k}
+  \]
+  at explicit finite dimension $n = d + m^*(q, k)$, where $m^*(q, k) = q^k - \lfloor \frac{q^3 + q - 1}{(q - 1)^2}\rfloor$, narrowing the gap to $c_q(d, k)$ to $\frac{q^3 - q^2 + 1}{2q(q - 1)^2(q + 1)} q^{-2k} + O_q(q^{-3k})$.
+  \item \emph{Uniform dimension-$(d+2)$ closed form and concavity-certified small-$k$ bounds:} For $k = 1$ we prove an exact closed-form bound at ambient dimension $d + 2$ beating dimension $d + 1$ for every $q \ge 2$ and $d \ge 2$, together with $172$-segment pure-rational concavity certificates at $m = 10$ for $(q, k) \in \{(3, 1), (3, 2), (4, 1), (5, 1), (7, 1)\}$.
+\end{enumerate}
+All core algebraic, combinatorial, Fourier, and inductive inequalities are constructively formalized in zero-dependency Lean~4.31.0 (zero \texttt{sorry}, zero warnings, zero \texttt{Classical.choice}) and cross-checked by two independent AST-audited zero-float Python verifiers.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Given a finite combinatorial host structure and a fixed substructure size, how concentrated can the intersection size of an arbitrary vertex subset be on a uniformly random substructure? Following the resolution of the graph edge-statistics conjecture of Alon, Hefetz, Krivelevich, and Tyomkyn~\cite{AHKT2020} by Kwan, Sudakov, and Tran~\cite{KST2019} and Fox and Sauermann~\cite{FS2020}, Alon, Axenovich, and Goldwasser~\cite{AAG2024} initiated the \emph{hypercube statistics} problem: maximize the fraction $\lambda(n, d, s, A)$ of axis-aligned $d$-subcubes in $Q_n = \{0, 1\}^n$ meeting $A \subseteq \{0, 1\}^n$ in exactly $s$ vertices.
+
+Seeking a basis-invariant algebraic counterpart, Xu~\cite{Xu2026} introduced \emph{affine subspace statistics} in $\F_2^n$, replacing axis-aligned subcubes by all $d$-dimensional affine flats $F \in \Aff_2(n, d)$. Xu proved that $\lambda^*_2(d, s)$ is governed by the $2$-adic valuation $\nu_2(s) = k$ of $s = j \cdot 2^k$ ($j$ odd), establishing $1 - \lambda^*_2(d, j \cdot 2^k) = \Theta(2^{-k})$ for even $s$ and $\lambda^*_2(d, s) \le 1/2$ for odd $s$. Chao, Xu, and Zakharov~\cite{CXZ2026} subsequently sharpened the leading constant for large $k$ to $\lambda^*_2(d, j \cdot 2^k) = 1 - (1 - 2^{-(d-k)})2^{-k} + O(2^{-3k/2})$ and determined $\lambda^*_2(d, 1) = (1 - 2^{-d})^{2^d - 1} \to 1/e$ exactly via Gowers--Cauchy--Schwarz. In companion binary works, the present author broke the $1/2$ parity barrier for all odd $s$ over $\F_2^n$~\cite{ErikssonOdd2026} and upgraded the even-weight error exponent in $\F_2^n$ from $O(2^{-3k/2})$ to the optimal quadratic scale $O(2^{-2k})$~\cite{ErikssonEven2026}.
+
+To the best of our knowledge, however, \emph{no prior work has investigated affine subspace statistics over general finite fields $\F_q^n$ for prime powers $q \ge 3$}. For any prime power $q \ge 2$, integers $n \ge d \ge 1$, $0 \le s \le q^d$, and $A \subseteq \F_q^n$, define
+\[
+  \lambda^*_q(n, d, s, A) := \Pr_{F \in \Aff_q(n, d)}\bigl[|F \cap A| = s\bigr], \qquad
+  \lambda^*_q(n, d, s) := \max_{A \subseteq \F_q^n} \lambda^*_q(n, d, s, A).
+\]
+Averaging over uniformly random affine hyperplanes $H \in \Aff_q(n + 1, n)$ shows that $\lambda^*_q(n, d, s)$ is non-increasing in $n$, so the asymptotic limit
+\[
+  \lambda^*_q(d, s) := \lim_{n \to \infty} \lambda^*_q(n, d, s) = \inf_{n \ge d} \lambda^*_q(n, d, s)
+\]
+exists for all $(q, d, s)$. Complementing $A$ yields the exact symmetry $\lambda^*_q(n, d, s) = \lambda^*_q(n, d, q^d - s)$.
+
+Passing from $\F_2^n$ to $\F_q^n$ ($q \ge 3$) is not a cosmetic change of base: three fundamental structural obstacles and phase transitions emerge immediately:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Collapse of the Poisson $1/e$ phenomenon:} Over $\F_2^n$, the random set of density $2^{-d}$ attains $(1 - 2^{-d})^{2^d - 1} \to 1/e \approx 0.3679$, strictly beating the linear subspace density $c_2(d, 0) = \prod_{i=1}^d (1 - 2^{-i}) \to 0.2888$. For \emph{every} $q \ge 3$, the inequality reverses globally: $c_q(d, 0) > \frac{q-2}{q-1} \ge \frac{1}{2} > \frac{4}{9} \ge (1 - q^{-d})^{q^d - 1}$.
+  \item \emph{Failure of naive Fourier-support Bose--Burton:} Over $\F_2$, if $|S| = 2^m s$ and $\widehat{1_S}(\xi) \neq 0$, then \emph{both} complementary hyperplanes orthogonal to $\xi$ fail to have size $2^{m-1}s$, so every non-uniform direction contributes full weight $1$. Over $\F_q$ ($q \ge 3$), a non-uniform parallel class of $q$ hyperplanes whose sizes sum to $q^m s$ can have as few as $2$ bad hyperplanes and $q - 2$ good ones (contributing weight only $2/q$). Applying the classical Bose--Burton theorem merely to the support of $\widehat{1_S}$ therefore loses a multiplicative factor of $2/q$ on the leading deficit. We resolve this obstruction completely via a $7$-line \emph{dual} Bose--Burton theorem in $\PG(d + m, q)^*$ (Theorem~\ref{thm:dual-bb}), which lower-bounds the \emph{weighted} badness sum $\sum_{P} w(P)$ directly without losing the $2/q$ factor.
+  \item \emph{Sharp $q$-ary weighted Bonferroni kernel and exact $U^2$ threshold at $q = 3$:} Averaging over $r$-codimensional subspaces requires controlling the off-target density when two distinct projective directions lie in $L$; we determine the exact $q$-dependent kernel constant $\gamma_q = 1 - \frac{q-1}{q^2}$ for every $q \ge 2$. In parallel, for line statistics ($d = 1$), we show that $U^2$ Fourier analysis closes sharply at $q = 3$ (yielding exact finite-$n$ $\lambda^*_3(n, 1, 1) = \frac{2 \cdot 3^{n-1}}{3^n - 1}$ with hyperplane stability), whereas $q \ge 4$ requires degree-$q$ moment control ($U^{q-1}$ norms).
+\end{enumerate}
+
+\subsection{Statements of the Main Theorems}
+
+\begin{theorem}[Universal $q$-Adic Dichotomy and Refutation of the Poisson $1/e$ Law]
+\label{thm:dichotomy}
+Let $q \ge 2$ be a prime power and $d \ge 1$.
+\begin{enumerate}[label=\textnormal{(\alph*)},leftmargin=1.8em,itemsep=2pt]
+  \item $\lambda^*_q(d, s) = 1$ if and only if $s \in \{0, q^d\}$.
+  \item For every $s = j \cdot q^k \in \{1, \dots, q^d - 1\}$ with $q \nmid j$ and $0 \le k \le d - 1$, taking $A \subseteq \F_q^n$ as a union of $j$ parallel cosets of a codimension-$(d - k)$ linear subspace yields
+  \begin{equation}
+  \label{eq:cq-lb}
+  \begin{split}
+    \lambda^*_q(d, s) \ge c_q(d, k) &:= \prod_{i=k+1}^d \bigl(1 - q^{-i}\bigr) \\
+    &= 1 - \frac{1 - q^{-(d-k)}}{q - 1} q^{-k} + \frac{(1 - q^{-(d-k)})(1 - q^{1-(d-k)})}{(q - 1)(q^2 - 1)} q^{1 - 2k} - \cdots
+  \end{split}
+  \end{equation}
+  \item \emph{Global refutation of Poisson optimality for all $q \ge 3$:} For every prime power $q \ge 3$ and every integer $d \ge 1$,
+  \begin{equation}
+  \label{eq:poisson-refute}
+    \lambda^*_q(d, 1) \ge c_q(d, 0) > \frac{q - 2}{q - 1} \ge \frac{1}{2} > \frac{4}{9} \ge \bigl(1 - q^{-d}\bigr)^{q^d - 1} > \frac{1}{e}.
+  \end{equation}
+  In particular, the independent random set of density $q^{-d}$ is strictly suboptimal for every $q \ge 3$ and $d \ge 1$, and $\lim_{q \to \infty} \inf_{d \ge 1} \lambda^*_q(d, 1) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dual Bose--Burton Hyperplane Badness Theorem and Coprime Ceiling]
+\label{thm:dual-bb}
+Let $q \ge 2$ be a prime power, $d > k \ge 0$, $m \ge 1$, and $s = j \cdot q^k \in \{1, \dots, q^d - 1\}$ with $q \nmid j$. For every subset $S \subseteq \F_q^{d+m}$ of size $|S| = q^m s$, the family $\mathcal{B}_m(S) := \{H \in \Aff_q(d + m, d + m - 1) : |H \cap S| \neq q^{m-1} s\}$ of off-target affine hyperplanes satisfies
+\begin{equation}
+\label{eq:dual-bb}
+  |\mathcal{B}_m(S)| \ge q \cdot \frac{q^{d-k} - 1}{q - 1}, \qquad\text{equivalently}\qquad
+  \Pr_{H \in \Aff_q(d+m, d+m-1)}\bigl[|H \cap S| \neq q^{m-1} s\bigr] \ge \frac{q^{d-k} - 1}{q^{d+m} - 1}.
+\end{equation}
+Consequently:
+\begin{enumerate}[label=\textnormal{(\alph*)},leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Exact affine-plane line statistics for all $q \ge 2$:} For every prime power $q \ge 2$ and every $1 \le s \le q - 1$,
+  \[
+    \lambda^*_q(2, 1, s) = \frac{q}{q + 1}.
+  \]
+  \item \emph{Universal coprime ceiling ($k = 0$):} For every prime power $q \ge 2$, every $d \ge 1$, and every $s \in \{1, \dots, q^d - 1\}$ with $q \nmid s$,
+  \[
+    \lambda^*_q(d, s) \le \lambda^*_q(d + 1, d, s) \le 1 - \frac{q^d - 1}{q^{d+1} - 1} = \frac{q^{d+1} - q^d}{q^{d+1} - 1} \xrightarrow{d \to \infty} 1 - \frac{1}{q}.
+  \]
+  Together with Theorem~\ref{thm:dichotomy}, this yields $\lambda^*_q(d, s) = 1 - \frac{1}{q} + O(q^{-2})$ uniformly over all $d \ge 1$ and $q \nmid s$ as $q \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Finite-Dimension Ternary Line Statistics and Hyperplane Stability]
+\label{thm:f3-lines}
+For every integer $n \ge 2$,
+\begin{equation}
+\label{eq:f3-exact}
+  \lambda^*_3(n, 1, 1) = \lambda^*_3(n, 1, 2) = \frac{2 \cdot 3^{n-1}}{3^n - 1},
+  \qquad\text{and hence}\qquad
+  \lambda^*_3(1, 1) = \lambda^*_3(1, 2) = \frac{2}{3}.
+\end{equation}
+Equality in $\lambda^*_3(n, 1, 1, A) = \frac{2 \cdot 3^{n-1}}{3^n - 1}$ holds if and only if $A$ is an affine hyperplane of $\F_3^n$ (and for $s = 2$, if and only if $A$ is the complement of an affine hyperplane). Moreover, for every subset $A \subseteq \F_3^n$ of density $\alpha := |A| / 3^n$,
+\begin{equation}
+\label{eq:f3-stability}
+  \frac{2 \cdot 3^{n-1}}{3^n - 1} - \lambda^*_3(n, 1, 1, A)
+  \ge \frac{3^n}{3^n - 1} \cdot
+  \begin{cases}
+    \frac{1}{3}(1 - 3\alpha)(2 - 3\alpha), & 0 \le \alpha \le \frac{1}{3}, \\[3pt]
+    \frac{3}{2}\bigl(\alpha - \frac{1}{3}\bigr)^2, & \frac{1}{3} \le \alpha \le \frac{2}{3}, \\[3pt]
+    \frac{2}{3} - 6\alpha(1 - \alpha)^2 \ge \frac{2}{9}, & \frac{2}{3} \le \alpha \le 1.
+  \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Sharp $q$-Ary Weighted Bonferroni--Fourier Kernel and Quadratic-Order Bounds]
+\label{thm:quadratic}
+Let $q \ge 2$ be a prime power and set
+\begin{align*}
+  \gamma_q &:= 1 - \frac{q - 1}{q^2} = \frac{q^2 - q + 1}{q^2}, &
+  C_q &:= \frac{q \gamma_q}{2(q - 1)^2} = \frac{q^2 - q + 1}{2q(q - 1)^2}, \\
+  m^*(q, k) &:= q^k - \left\lfloor \frac{q^3 + q - 1}{(q - 1)^2} \right\rfloor. & &
+\end{align*}
+\begin{enumerate}[label=\textnormal{(\alph*)},leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Sharp pointwise kernel:} For every $V \cong \F_q^{d+m}$ with $|S| = q^m s$, every $1 \le r \le m$, and every $r$-subspace $L \in \Gr_q(d + m, r)$, the fraction $B_r(L)/q^r$ of off-target cosets of $L^\perp$ satisfies
+  \begin{equation}
+  \label{eq:qary-kernel}
+    \frac{B_r(L)}{q^r} \ge \sum_{P \in \mathbb{P}(L) \cap \mathcal{N}_V} w(P)
+    \;-\; \gamma_q \sum_{\substack{\{P_1, P_2\} \subseteq \mathbb{P}(L) \cap \mathcal{N}_V \\ P_1 \neq P_2}} \bigl(w(P_1) + w(P_2)\bigr),
+  \end{equation}
+  where $w(P) = m(P)/q \in \{0, \frac{2}{q}, \dots, 1\}$ is the off-target hyperplane fraction in direction $P \in \PG(d+m-1, q)$ and $\mathcal{N}_V = \{P : w(P) > 0\}$. The constant $\gamma_q$ is sharp for every $q \ge 2$.
+  \item \emph{Universal quadratic-order bound:} For every prime power $q \ge 3$ and $k \ge 2$ (and for $q = 2$ and $k \ge 4$), every $d > k$, and every $s = j \cdot q^k < q^d$ with $q \nmid j$, we have $m^*(q, k) \ge 2$ and, at explicit finite ambient dimension $n = d + m^*(q, k)$,
+  \begin{equation}
+  \label{eq:thm4-ub}
+    \lambda^*_q(d, s) \le \lambda^*_q\bigl(d + m^*(q, k),\, d,\, s\bigr)
+    \le 1 - \bigl(1 - q^{-m^*(q, k)}\bigr)\alpha_{q, d, k} + C_q \bigl(1 - q^{-(d-k)}\bigr)^2 q^{-2k},
+  \end{equation}
+  where $\alpha_{q, d, k} := \frac{1 - q^{-(d-k)}}{q - 1} q^{-k}$.
+  \item \emph{Quadratic-order gap to $c_q(d, k)$:} Combining~\eqref{eq:cq-lb} and~\eqref{eq:thm4-ub} pins down $\lambda^*_q(d, j \cdot q^k)$ to exact quadratic scale $O_q(q^{-2k})$:
+  \[
+    \limsup_{d \to \infty} \bigl(\lambda^*_q(d, j \cdot q^k) - c_q(d, k)\bigr)
+    \le \frac{q^3 - q^2 + 1}{2q(q - 1)^2(q + 1)} q^{-2k} + \frac{q^{-m^*(q, k) - k}}{q - 1} + O_q(q^{-3k}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Small-$k$ Closed-Form Dimension-$(d+2)$ Bound and Concavity Certificates]
+\label{thm:smallk}
+Let $q \ge 2$ be a prime power, $d \ge 2$, and $s = j \cdot q < q^d$ with $q \nmid j$ ($k = 1$).
+\begin{enumerate}[label=\textnormal{(\alph*)},leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Uniform dimension-$(d+2)$ closed form:} For every prime power $q \ge 2$ and every integer $d \ge 2$, setting $a := q^{d-1}$,
+  \begin{equation}
+  \label{eq:thm5a}
+    \lambda^*_q(d, j \cdot q) \le \lambda^*_q(d + 2, d, j \cdot q)
+    \le 1 - \frac{(q + 1)(a - 1)}{q^3 a - 1}\!\left(1 - \frac{(q^2 - q + 1)(a - 1)}{2q(q^2 a - 1)}\right),
+  \end{equation}
+  which strictly improves the dimension-$(d+1)$ bound $1 - \frac{a - 1}{q^2 a - 1}$ for all $q \ge 2$ and $d \ge 2$, and converges as $d \to \infty$ to $1 - \frac{(q + 1)(2q^3 - q^2 + q - 1)}{2q^6}$ (e.g., $\frac{89}{128}$ at $q = 2$, $\frac{635}{729}$ at $q = 3$, $\frac{7617}{8192}$ at $q = 4$, $\frac{14938}{15625}$ at $q = 5$, and $\frac{115077}{117649}$ at $q = 7$).
+  \item \emph{Uniform $m = 10$ pure-rational concavity certificates:} For every $d \ge d_0$ and $q \nmid j$,
+  \begin{align*}
+    (q = 3, k = 1, d \ge 15)&:\ \lambda^*_3(d, 3j) \le \tfrac{3463}{4000} = 0.865750, \\
+    (q = 3, k = 2, d \ge 15)&:\ \lambda^*_3(d, 9j) \le \tfrac{474023}{500000} = 0.948046, \\
+    (q = 4, k = 1, d \ge 12)&:\ \lambda^*_4(d, 4j) \le \tfrac{927953}{1000000} = 0.927953, \\
+    (q = 5, k = 1, d \ge 10)&:\ \lambda^*_5(d, 5j) \le \tfrac{955251}{1000000} = 0.955251, \\
+    (q = 7, k = 1, d \ge 10)&:\ \lambda^*_7(d, 7j) \le \tfrac{244483}{250000} = 0.977932.
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_fq_affine.pdf}
+\caption{Overview of affine subspace statistics over general finite fields $\F_q^n$. (a)~Global phase transition at $q = 2$ vs.\ $q \ge 3$: the Poisson limit $1/e$ beats the linear subspace bound $c_q(\infty, 0)$ only at $q = 2$, whereas for all $q \ge 3$ we have $c_q(\infty, 0) > \frac{1}{2} > \frac{4}{9}$ and Theorem~\ref{thm:dual-bb} pins $\lambda^*_q(\infty, s)$ inside $[c_q(\infty, 0), 1 - 1/q]$. (b)~Exact ternary line statistics in $\F_3^n$ (Theorem~\ref{thm:f3-lines}): the analytical Fourier envelope $U(\alpha)$ attains $2/3$ uniquely at $\alpha = 1/3$ (affine hyperplanes) with explicit quadratic stability; all $512$ subsets of $\F_3^2$ (scaled by $\frac{8}{9}$) lie strictly on or beneath $U(\alpha)$. (c)~Log--log gap collapse $\mathrm{UB}(q, k) - c_q(\infty, k) = O_q(q^{-2k})$ across $q \in \{2, 3, 4, 5, 7\}$ (Theorems~\ref{thm:quadratic} and~\ref{thm:smallk}).}
+\label{fig:overview}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Asymptotic ($d \to \infty$) bounds for $\lambda^*_q(d, j \cdot q^k)$ ($q \nmid j$) across prime powers $q \in \{3, 4, 5, 7\}$ and valuations $k \in \{0, 1, 2, 3\}$. Lower bounds $c_q(\infty, k)$ are truncated strictly downward; upper bounds and gaps are rounded strictly upward to $6$ decimal places.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$q$ & $k$ & LB $c_q(\infty, k)$ & Closed-Form UB (Thms.\,2, 4, 5a) & Certified UB (Thm.\,5b) & Best Gap & Ambient $m$ \\
+\midrule
+$3$ & $0$ & $> 0.560126$ & $0.666667$ (Thm.~\ref{thm:dual-bb}) & --- & $\le 0.106541$ & $m = 1$ \\
+$3$ & $1$ & $> 0.840189$ & $0.871057$ (Thm.~\ref{thm:smallk}a) & $0.865750$ ($d \ge 15$) & $\le 0.025561$ & $m = 10$ \\
+$3$ & $2$ & $> 0.945212$ & $0.954219$ (Thm.~\ref{thm:quadratic}, $m^*=2$) & $0.948046$ ($d \ge 15$) & $\le 0.002834$ & $m = 10$ \\
+$3$ & $3$ & $> 0.981567$ & $0.981882$ (Thm.~\ref{thm:quadratic}, $m^*=20$) & --- & $\le 0.000315$ & $m^* = 20$ \\
+\midrule
+$4$ & $0$ & $> 0.688537$ & $0.750000$ (Thm.~\ref{thm:dual-bb}) & --- & $\le 0.061463$ & $m = 1$ \\
+$4$ & $1$ & $> 0.918050$ & $0.929810$ (Thm.~\ref{thm:smallk}a) & $0.927953$ ($d \ge 12$) & $\le 0.009903$ & $m = 10$ \\
+$4$ & $2$ & $> 0.979253$ & $0.979873$ (Thm.~\ref{thm:quadratic}, $m^*=9$) & --- & $\le 0.000619$ & $m^* = 9$ \\
+$4$ & $3$ & $> 0.994797$ & $0.994836$ (Thm.~\ref{thm:quadratic}, $m^*=57$) & --- & $\le 0.000039$ & $m^* = 57$ \\
+\midrule
+$5$ & $0$ & $> 0.760332$ & $0.800000$ (Thm.~\ref{thm:dual-bb}) & --- & $\le 0.039668$ & $m = 1$ \\
+$5$ & $1$ & $> 0.950415$ & $0.956032$ (Thm.~\ref{thm:smallk}a) & $0.955251$ ($d \ge 10$) & $\le 0.004836$ & $m = 10$ \\
+$5$ & $2$ & $> 0.990016$ & $0.990211$ (Thm.~\ref{thm:quadratic}, $m^*=17$) & --- & $\le 0.000194$ & $m^* = 17$ \\
+$5$ & $3$ & $> 0.998000$ & $0.998009$ (Thm.~\ref{thm:quadratic}, $m^*=117$) & --- & $\le 0.000008$ & $m^* = 117$ \\
+\midrule
+$7$ & $0$ & $> 0.836795$ & $0.857143$ (Thm.~\ref{thm:dual-bb}) & --- & $\le 0.020348$ & $m = 1$ \\
+$7$ & $1$ & $> 0.976261$ & $0.978139$ (Thm.~\ref{thm:smallk}a) & $0.977932$ ($d \ge 10$) & $\le 0.001671$ & $m = 10$ \\
+$7$ & $2$ & $> 0.996600$ & $0.996635$ (Thm.~\ref{thm:quadratic}, $m^*=40$) & --- & $\le 0.000035$ & $m^* = 40$ \\
+$7$ & $3$ & $> 0.999514$ & $0.999515$ (Thm.~\ref{thm:quadratic}, $m^*=334$) & --- & $\le 0.000001$ & $m^* = 334$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Preliminaries and Proof of Theorem~\ref{thm:dichotomy}}
+\label{sec:prelim}
+
+Let $q = p^e$ be a prime power ($p$ prime, $e \ge 1$), and let $\psi : \F_q \to \mathbb{C}^\times$ be the canonical nontrivial additive character $\psi(t) := \exp(2\pi i\, \Tr_{\F_q/\F_p}(t)/p)$. For a $D$-dimensional $\F_q$-vector space $V$ with dual $\widehat{V} = \mathrm{Hom}_{\F_q}(V, \F_q)$, every linear functional $\xi \in \widehat{V}$ defines a character $\chi_\xi(x) := \psi(\xi(x))$. For any subset $S \subseteq V$, define its unnormalized Fourier transform
+\[
+  \widehat{1_S}(\xi) := \sum_{x \in V} 1_S(x)\,\overline{\chi_\xi(x)}, \qquad \xi \in \widehat{V}.
+\]
+For any $r$-dimensional subspace $L \le \widehat{V}$ ($0 \le r \le D$), its annihilator $L^\perp := \{x \in V : \xi(x) = 0\ \forall \xi \in L\}$ has dimension $D - r$, and character orthogonality yields the exact coset inversion formula
+\begin{equation}
+\label{eq:q-coset-inv}
+  |(x + L^\perp) \cap S| = q^{-r} \sum_{\xi \in L} \widehat{1_S}(\xi)\,\chi_\xi(x)
+  = \frac{|S|}{q^r} + q^{-r} \sum_{\xi \in L \setminus \{0\}} \widehat{1_S}(\xi)\,\chi_\xi(x).
+\end{equation}
+In particular, for a projective point $P = \langle \xi \rangle \in \PG(D - 1, q)$ (representing the $1$-dimensional subspace $\F_q \xi \le \widehat{V}$), applying~\eqref{eq:q-coset-inv} to $L = \F_q \xi$ shows that the $q$ parallel hyperplanes $H_{\xi, b} := \{x \in V : \xi(x) = b\}$ ($b \in \F_q$) satisfy
+\begin{equation}
+\label{eq:q-hyp-inv}
+  |H_{\xi, b} \cap S| - \frac{|S|}{q} = \frac{1}{q} \sum_{u \in \F_q^\times} \widehat{1_S}(u\xi)\,\psi(u b).
+\end{equation}
+Thus all $q$ hyperplanes orthogonal to $P$ have equal intersection size $|S|/q$ if and only if $\widehat{1_S}(u\xi) = 0$ for every $u \in \F_q^\times$.
+
+Recall the Gaussian $q$-binomial coefficient $\qbin{D}{r}{q} = \prod_{i=0}^{r-1} \frac{q^{D-i} - 1}{q^{r-i} - 1} = |\Gr_q(D, r)|$ and the projective point count $\theta_{c-1} := |\PG(c - 1, q)| = \frac{q^c - 1}{q - 1}$. Because every projective point $P \in \PG(D - 1, q)$ spans a unique $1$-subspace of $\widehat{V}$ and every pair of distinct projective points $\{P_1, P_2\}$ spans a unique $2$-subspace of $\widehat{V}$, a uniformly random $r$-subspace $L \in \Gr_q(D, r)$ satisfies
+\begin{align}
+  \Pr_L\bigl[P \in \mathbb{P}(L)\bigr] &= \frac{\qbin{D-1}{r-1}{q}}{\qbin{D}{r}{q}} = \frac{q^r - 1}{q^D - 1} =: c_1^{(q)}(D, r) \qquad (r \ge 1), \label{eq:qc1} \\
+  \Pr_L\bigl[\{P_1, P_2\} \subseteq \mathbb{P}(L)\bigr] &= \frac{\qbin{D-2}{r-2}{q}}{\qbin{D}{r}{q}} = \frac{(q^r - 1)(q^{r-1} - 1)}{(q^D - 1)(q^{D-1} - 1)} =: c_2^{(q)}(D, r) \qquad (r \ge 2). \label{eq:qc2}
+\end{align}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
+\textbf{(a)} If $s \in \{0, q^d\}$, taking $A = \emptyset$ or $A = \F_q^n$ gives $\lambda^*_q(n, d, s, A) = 1$. Conversely, if $1 \le s \le q^d - 1$, write $s = j \cdot q^k$ with $q \nmid j$ and $0 \le k \le d - 1$; Theorem~\ref{thm:dual-bb} (proved independently in Section~\ref{sec:dual-bb}) gives $\lambda^*_q(d, s) \le \lambda^*_q(d + 1, d, s) \le 1 - \frac{q^{d-k} - 1}{q^{d+1} - 1} < 1$.
+
+\textbf{(b)} Fix a surjective linear map $\pi : \F_q^n \to \F_q^{d-k}$ with kernel $K = \ker\pi$ ($\dim K = n - d + k$), choose $T \subseteq \F_q^{d-k}$ of size $j$, and set $A := \pi^{-1}(T)$. For any $d$-flat $F = x + W$, if $\pi|_W$ is surjective (equivalently $\dim(W \cap K) = k$), then every fiber of $\pi|_F$ has size $q^k$, so $|F \cap A| = j \cdot q^k = s$. Counting $W \in \Gr_q(n, d)$ with $\dim(W \cap K) = k$ by first choosing $W \cap K \in \Gr_q(n - d + k, k)$ and then specifying $W/(W \cap K)$ as a graph over $\F_q^n / K$ gives
+\begin{align*}
+  \lambda^*_q(n, d, s, A)
+  &\ge q^{(d-k)(n-d)} \frac{\qbin{n-d+k}{k}{q}}{\qbin{n}{d}{q}}
+   = \prod_{i=0}^{d-k-1} \frac{q^{n-i} - q^{n-d}}{q^{n-i} - 1} \\
+  &\xrightarrow{n \to \infty} \prod_{i=0}^{d-k-1} \bigl(1 - q^{i-d}\bigr)
+   = \prod_{r=k+1}^d \bigl(1 - q^{-r}\bigr) = c_q(d, k).
+\end{align*}
+Expanding $c_q(d, k)$ via Bonferroni inequalities gives $1 - S_1 \le c_q(d, k) \le 1 - S_1 + S_2$, where $S_1 = \sum_{r=k+1}^d q^{-r} = \frac{1 - q^{-(d-k)}}{q - 1} q^{-k}$ and, by Cauchy's $q$-binomial identity for elementary symmetric sums,
+\[
+  S_2 = \sum_{k+1 \le i < j \le d} q^{-(i+j)} = \frac{(q^{d-k} - 1)(q^{d-k-1} - 1)}{(q - 1)(q^2 - 1)\, q^{2d - 1}}
+  = \frac{(1 - q^{-(d-k)})(1 - q^{1-(d-k)})}{(q - 1)(q^2 - 1)} q^{1 - 2k}.
+\]
+
+\textbf{(c)} By induction on $d \ge 0$ (Lean~4: \texttt{cq\_d0\_strict\_lower\_bound}), we prove
+\[
+  c_q(d, 0) = \prod_{i=1}^d \bigl(1 - q^{-i}\bigr) \ge 1 - \sum_{i=1}^d q^{-i} = \frac{(q - 2)q^d + 1}{(q - 1)q^d} > \frac{q - 2}{q - 1} \quad (\forall q \ge 3).
+\]
+Indeed, the base case $d = 0$ is $1 \ge 1$, and multiplying by $(1 - q^{-(d+1)})$ uses the Weierstrass step $(1 - x)(1 - y) = 1 - (x + y) + xy \ge 1 - (x + y)$ (or directly the integer polynomial inequality $((q - 2)q^d + 1)(q^{d+1} - 1)q \ge q^{d+1}((q - 2)q^{d+1} + 1)$). For every $q \ge 3$, $\frac{q - 2}{q - 1} \ge \frac{1}{2} > \frac{4}{9}$. Meanwhile, the sequence $p(M) := (1 - 1/M)^{M - 1}$ is strictly decreasing for integers $M \ge 2$ toward $1/e$ (since $\frac{p(M+1)}{p(M)} = \frac{M^2}{M^2 - 1}\bigl(1 - \frac{1}{M^2}\bigr)^M < 1$ by Bernoulli's inequality), so for every $q \ge 3$ and $d \ge 1$ we have $M = q^d \ge 3$, hence $(1 - q^{-d})^{q^d - 1} \le p(3) = (2/3)^2 = 4/9 < 1/2 < c_q(d, 0) \le \lambda^*_q(d, 1)$. Finally, $\frac{q - 2}{q - 1} \to 1$ as $q \to \infty$, giving $\lim_{q \to \infty} \inf_{d \ge 1} \lambda^*_q(d, 1) = 1$.
+\end{proof}
+
+% ============================================================================
+\section{Proof of Theorem~\ref{thm:dual-bb}: Dual Bose--Burton Hyperplane Obstruction}
+\label{sec:dual-bb}
+
+We recall the classical theorem of Bose and Burton~\cite{BoseBurton1966}: any set of points in $\PG(N, q)$ meeting every projective $t$-dimensional subspace has cardinality at least $|\PG(N - t, q)| = \frac{q^{N - t + 1} - 1}{q - 1}$ (with equality if and only if the set is a projective $(N - t)$-subspace).
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual-bb}]
+Fix $S \subseteq \F_q^{d+m}$ with $|S| = q^m s = j \cdot q^{m+k}$ ($q \nmid j$, $0 \le k \le d - 1$), and let $\mathcal{B}_m = \mathcal{B}_m(S)$ denote the set of affine hyperplanes $H \subset \F_q^{d+m}$ satisfying $|H \cap S| \neq q^{m-1} s$.
+
+\emph{Step 1 (Affine flat obstruction).} We claim that \emph{every} affine $(d - k - 1)$-flat $U \subset \F_q^{d+m}$ (of codimension $c := m + k + 1 \ge 2$) is contained in at least one bad hyperplane $H \in \mathcal{B}_m$. Suppose for contradiction that $|H \cap S| = q^{m-1} s$ for all $\theta_{c-1} = \frac{q^c - 1}{q - 1}$ affine hyperplanes $H \supset U$. Each point of $U \cap S$ lies in all $\theta_{c-1}$ such hyperplanes, whereas each point of $S \setminus U$ lies in exactly $\theta_{c-2} = \frac{q^{c-1} - 1}{q - 1}$ of them. Double-counting incidences yields
+\[
+  \theta_{c-1} \cdot q^{m-1} s = \sum_{H \supset U} |H \cap S|
+  = \theta_{c-1}|U \cap S| + \theta_{c-2}\bigl(|S| - |U \cap S|\bigr).
+\]
+Using the exact identities $\theta_{c-1} - \theta_{c-2} = q^{c-1}$ and $\theta_{c-1} - q\theta_{c-2} = 1$ (formalized in Lean~4 as \texttt{dual\_incidence\_theta\_diff} and \texttt{dual\_incidence\_theta\_identity}) together with $|S| = q^m s$, we obtain
+\[
+  q^{m+k} |U \cap S| = q^{c-1} |U \cap S| = \bigl(\theta_{c-1} - q\theta_{c-2}\bigr) q^{m-1} s = q^{m-1} s = j \cdot q^{m+k-1}.
+\]
+Dividing by $q^{m+k-1}$ gives $q |U \cap S| = j$, contradicting $q \nmid j$ (\texttt{q\_adic\_val\_contradiction}).
+
+\emph{Step 2 (Projective duality and Bose--Burton).} Embed $\AG(d + m, q) = \PG(d + m, q) \setminus H_\infty$ into projective space of dimension $D := d + m$, and pass to the dual projective space $\PG(D, q)^*$. Under duality:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item every affine hyperplane $H \subset \AG(D, q)$ corresponds to a point $H^* \in \PG(D, q)^* \setminus \{H_\infty^*\}$;
+  \item every affine $(d - k - 1)$-flat $U \subset \AG(D, q)$ corresponds to a projective $(m + k)$-subspace $U^* \subset \PG(D, q)^*$ that does not contain $H_\infty^*$;
+  \item $U \subset H$ holds if and only if $H^* \in U^*$.
+\end{itemize}
+By Step~1, the set $\mathcal{B}_m^* := \{H^* : H \in \mathcal{B}_m\}$ meets every projective $(m + k)$-subspace of $\PG(D, q)^*$ avoiding $H_\infty^*$. Therefore $\mathcal{B}_m^* \cup \{H_\infty^*\}$ is a blocking set for \emph{all} projective $(m + k)$-subspaces of $\PG(D, q)^*$. Applying the Bose--Burton theorem~\cite{BoseBurton1966} with $N = d + m$ and $t = m + k$ gives
+\[
+  |\mathcal{B}_m| + 1 = |\mathcal{B}_m^* \cup \{H_\infty^*\}|
+  \ge |\PG((d + m) - (m + k), q)| = |\PG(d - k, q)| = \frac{q^{d-k+1} - 1}{q - 1}.
+\]
+Subtracting $1$ (\texttt{dual\_bose\_burton\_minus\_one}) yields $|\mathcal{B}_m| \ge \frac{q^{d-k+1} - 1}{q - 1} - 1 = q \cdot \frac{q^{d-k} - 1}{q - 1}$. Dividing by $|\Aff_q(d + m, d + m - 1)| = q \cdot \frac{q^{d+m} - 1}{q - 1}$ proves~\eqref{eq:dual-bb}.
+
+\emph{Proof of Parts (a) and (b).} Take $m = 1$ and $k = 0$ ($q \nmid s$), and let $S \subseteq \F_q^{d+1}$. If $|S| \neq q s$, then in every parallel class of $q$ affine hyperplanes, their intersection sizes sum to $|S| \neq q s$, so at least $1$ out of $q$ hyperplanes is bad, giving bad density $\ge \frac{1}{q} > \frac{q^d - 1}{q^{d+1} - 1}$ (\texttt{coprime\_ceiling\_strict\_lt}). If $|S| = q s$, then~\eqref{eq:dual-bb} gives bad density $\ge \frac{q^d - 1}{q^{d+1} - 1}$. Hence
+\[
+  \lambda^*_q(d, s) \le \lambda^*_q(d + 1, d, s) \le 1 - \frac{q^d - 1}{q^{d+1} - 1},
+\]
+proving Part~(b). Setting $d = 1$ gives $\lambda^*_q(2, 1, s) \le 1 - \frac{q - 1}{q^2 - 1} = \frac{q}{q + 1}$ (\texttt{affine\_\allowbreak plane\_\allowbreak exact\_\allowbreak fraction}); equality is attained by any union of $s$ parallel lines in $\F_q^2$, which meets all $q^2$ non-parallel lines (out of $q(q + 1)$) in exactly $s$ points, proving Part~(a).
+\end{proof}
+
+% ============================================================================
+\section{Proof of Theorem~\ref{thm:f3-lines}: Exact Ternary Line Statistics}
+\label{sec:f3-lines}
+
+Let $n \ge 2$, $N := 3^n$, and let $A \subseteq \F_3^n$ have size $p := |A|$ and density $\alpha := p / N \in [0, 1]$. By complement symmetry $\lambda^*_3(n, 1, 2, A) = \lambda^*_3(n, 1, 1, A^c)$, it suffices to analyze $s = 1$. The total number of affine lines in $\F_3^n$ is $L := \frac{N(N - 1)}{6}$. Let $p_r := \Pr_{F \in \Aff_3(n, 1)}[|F \cap A| = r]$ for $r \in \{0, 1, 2, 3\}$, so $\lambda^*_3(n, 1, 1, A) = p_1$.
+
+\begin{lemma}[Exact Finite-$n$ Line Moments and Cancellation]
+\label{lem:f3-moments}
+Let $\omega := e^{2\pi i / 3}$ and define the normalized Fourier coefficients $\tilde{f}(\xi) := N^{-1} \sum_{x \in A} \omega^{-\xi \cdot x}$ for $\xi \in \F_3^n$. Then:
+\begin{enumerate}[label=\textnormal{(\roman*)},leftmargin=1.8em,itemsep=2pt]
+  \item $p_1 + 2 p_2 + 3 p_3 = 3\alpha$ and $p_2 + 3 p_3 = 3\alpha \cdot \frac{\alpha N - 1}{N - 1}$;
+  \item $p_3 = \frac{1}{N - 1}\bigl(N \sum_{\xi \in \F_3^n} \tilde{f}(\xi)^3 - \alpha\bigr)$;
+  \item consequently,
+  \begin{equation}
+  \label{eq:f3-p1-exact}
+    p_1 = \frac{N}{N - 1}\!\left(3\alpha - 6\alpha^2 + 3\sum_{\xi \in \F_3^n} \tilde{f}(\xi)^3\right).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Every point lies on $\frac{N - 1}{2}$ lines, so $\mathbb{E}[|F \cap A|] = 3\alpha$. Every unordered pair of distinct points of $A$ determines a unique line, so $\mathbb{E}[\binom{|F \cap A|}{2}] = p_2 + 3p_3 = \binom{p}{2}/L = \frac{3p(p - 1)}{N(N - 1)} = 3\alpha \frac{\alpha N - 1}{N - 1}$.
+
+(ii) Counting collinear triples $(x, x + v, x + 2v) \in A^3$ over all $x, v \in \F_3^n$ gives $p$ degenerate triples ($v = 0$) plus $6$ ordered triples for each full line ($|F \cap A| = 3$). By orthogonality of characters over $\F_3^n$ (using $1 + 1 + 1 \equiv 0 \pmod 3$),
+\[
+  6 L p_3 + p = \sum_{x, v \in \F_3^n} 1_A(x)\,1_A(x + v)\,1_A(x + 2v)
+  = N^2 \sum_{\xi \in \F_3^n} \tilde{f}(\xi)^3.
+\]
+Dividing by $6 L = N(N - 1)$ yields $p_3 = (N \sum_\xi \tilde{f}(\xi)^3 - \alpha)/(N - 1)$.
+
+(iii) Eliminating $p_2$ from (i) gives $p_1 = 3\alpha - 2(p_2 + 3p_3) + 3p_3$. Substituting (i)--(ii) and clearing $N(N - 1)$ uses the exact cancellation $3p(N - 1) - 6p(p - 1) - 3p = 3p(N - 2p)$ (\texttt{f3\_finite\_n\_cancellation}), yielding~\eqref{eq:f3-p1-exact} identically with zero lower-order remainder!
+\end{proof}
+
+\begin{lemma}[Exact $\F_3^n$ Nonzero Fourier Ceiling]
+\label{lem:f3-fourier-max}
+For every $A \subseteq \F_3^n$ of density $\alpha \in [0, 1]$ and every $\xi \in \F_3^n \setminus \{0\}$,
+\[
+  |\tilde{f}(\xi)| \le
+  \begin{cases}
+    \alpha, & 0 \le \alpha \le \frac{1}{3}, \\
+    \sqrt{\alpha^2 - \alpha + \frac{1}{3}}, & \frac{1}{3} \le \alpha \le \frac{2}{3}, \\
+    1 - \alpha, & \frac{2}{3} \le \alpha \le 1.
+  \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Fix $\xi \neq 0$, and let $\alpha_b := |A \cap \{x : \xi \cdot x = b\}| / 3^{n-1} \in [0, 1]$ for $b \in \{0, 1, 2\}$, so $\alpha_0 + \alpha_1 + \alpha_2 = 3\alpha$. Then $\tilde{f}(\xi) = \frac{1}{3}(\alpha_0 + \alpha_1 \omega^{-1} + \alpha_2 \omega^{-2})$, whence
+\[
+  |\tilde{f}(\xi)|^2 = \frac{1}{9}\bigl(\alpha_0^2 + \alpha_1^2 + \alpha_2^2 - \alpha_0\alpha_1 - \alpha_1\alpha_2 - \alpha_2\alpha_0\bigr)
+  = \frac{1}{18}\bigl((\alpha_0 - \alpha_1)^2 + (\alpha_1 - \alpha_2)^2 + (\alpha_2 - \alpha_0)^2\bigr).
+\]
+This quadratic form is convex on the compact polytope $K_\alpha := \{(\alpha_0, \alpha_1, \alpha_2) \in [0, 1]^3 : \alpha_0 + \alpha_1 + \alpha_2 = 3\alpha\}$, so its maximum is attained at an extreme point of $K_\alpha$ (having at least two coordinates in $\{0, 1\}$). Up to permutation, the unique extreme-point type is $(3\alpha, 0, 0)$ for $3\alpha \in [0, 1]$ (giving $|\tilde{f}(\xi)| = \alpha$), $(1, 3\alpha - 1, 0)$ for $3\alpha \in [1, 2]$ (giving $|\tilde{f}(\xi)|^2 = \frac{1}{9}(1 + (3\alpha - 1)^2 - (3\alpha - 1)) = \alpha^2 - \alpha + \frac{1}{3}$), and $(1, 1, 3\alpha - 2)$ for $3\alpha \in [2, 3]$ (giving $|\tilde{f}(\xi)| = \frac{1}{3}|1 + \omega^{-1} + (3\alpha - 2)\omega^{-2}| = \frac{1}{3}|(3\alpha - 3)\omega^{-2}| = 1 - \alpha$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:f3-lines}]
+\emph{Case 1: $0 \le \alpha \le 1/3$.} Since $p_2 \ge 0$, Lemma~\ref{lem:f3-moments}(i) gives $p_3 \le \frac{1}{3}(p_2 + 3p_3) = \alpha \frac{\alpha N - 1}{N - 1}$, and therefore
+\[
+  p_1 = 3\alpha - 2(p_2 + 3p_3) + 3p_3 \le 3\alpha - (p_2 + 3p_3) = \frac{N}{N - 1} \cdot 3\alpha(1 - \alpha).
+\]
+By the exact identity $\frac{2}{3} - 3\alpha(1 - \alpha) = \frac{1}{3}(1 - 3\alpha)(2 - 3\alpha)$ (\texttt{f3\_outer\_density\_identity}), this gives $\frac{2 \cdot 3^{n-1}}{3^n - 1} - p_1 \ge \frac{N}{N - 1} \cdot \frac{1}{3}(1 - 3\alpha)(2 - 3\alpha) \ge 0$.
+
+\emph{Case 2: $2/3 \le \alpha \le 1$.} By Parseval's identity ($\sum_{\xi \neq 0} |\tilde{f}(\xi)|^2 = \alpha(1 - \alpha)$) and Lemma~\ref{lem:f3-fourier-max} ($|\tilde{f}(\xi)| \le 1 - \alpha$),~\eqref{eq:f3-p1-exact} yields
+\[
+  \frac{N - 1}{N} p_1 \le 3\alpha - 6\alpha^2 + 3\alpha^3 + 3\alpha(1 - \alpha)^2 = 6\alpha(1 - \alpha)^2.
+\]
+Since $\frac{d}{d\alpha}[6\alpha(1 - \alpha)^2] = 6(1 - \alpha)(1 - 3\alpha) < 0$ on $[2/3, 1)$, $6\alpha(1 - \alpha)^2 \le 6\cdot\frac{2}{3}\cdot\frac{1}{9} = \frac{4}{9}$, giving $\frac{2}{3} - \frac{N-1}{N} p_1 \ge \frac{2}{3} - 6\alpha(1 - \alpha)^2 \ge \frac{2}{9} > 0$.
+
+\emph{Case 3: $1/3 \le \alpha \le 2/3$.} By Parseval's identity, Lemma~\ref{lem:f3-fourier-max}, and the triangle inequality,
+\[
+  \sum_{\xi \in \F_3^n} \tilde{f}(\xi)^3 \le \alpha^3 + \max_{\xi \neq 0} |\tilde{f}(\xi)| \sum_{\xi \neq 0} |\tilde{f}(\xi)|^2
+  \le \alpha^3 + \alpha(1 - \alpha)\sqrt{\alpha^2 - \alpha + \frac{1}{3}}.
+\]
+Plugging this into~\eqref{eq:f3-p1-exact} gives $\frac{N - 1}{N} p_1 \le U(\alpha) := 3\alpha - 6\alpha^2 + 3\alpha^3 + 3\alpha(1 - \alpha)\sqrt{\alpha^2 - \alpha + 1/3}$. Write
+\[
+  \mathrm{RHS}(\alpha) := \frac{2}{3} - 3\alpha + 6\alpha^2 - 3\alpha^3, \qquad
+  \mathrm{LHS}(\alpha) := 3\alpha(1 - \alpha)\sqrt{\alpha^2 - \alpha + \frac{1}{3}} \ge 0,
+\]
+so $\frac{2}{3} - U(\alpha) = \mathrm{RHS}(\alpha) - \mathrm{LHS}(\alpha)$. By two exact algebraic identities (formalized in Lean~4 as \texttt{f3\_rhs\_positivity\_identity}, \texttt{f3\_rhs\_bounds\_on\_mid}, and \texttt{f3\_master\_fourier\_identity}):
+\begin{align}
+  \mathrm{RHS}(\alpha) &= \frac{2}{9} + \frac{1}{9}(3\alpha - 1)^2(4 - 3\alpha) \in \Bigl[\frac{2}{9},\, \frac{4}{9}\Bigr], \label{eq:f3-rhs-id} \\
+  \mathrm{RHS}(\alpha)^2 - \mathrm{LHS}(\alpha)^2 &= \frac{1}{27}(3\alpha - 1)^2\Bigl(4 + (2 - 3\alpha)^3\Bigr) \ge \frac{4}{27}(3\alpha - 1)^2 \ge 0. \label{eq:f3-diff-id}
+\end{align}
+Since $\mathrm{RHS}(\alpha) > 0$,~\eqref{eq:f3-diff-id} immediately implies $\mathrm{LHS}(\alpha) \le \mathrm{RHS}(\alpha) \le \frac{4}{9}$, hence $\mathrm{RHS}(\alpha) + \mathrm{LHS}(\alpha) \le \frac{8}{9}$, and therefore
+\[
+  \frac{2}{3} - U(\alpha) = \frac{\mathrm{RHS}(\alpha)^2 - \mathrm{LHS}(\alpha)^2}{\mathrm{RHS}(\alpha) + \mathrm{LHS}(\alpha)}
+  \ge \frac{\frac{4}{27}(3\alpha - 1)^2}{\frac{8}{9}} = \frac{1}{6}(3\alpha - 1)^2 = \frac{3}{2}\Bigl(\alpha - \frac{1}{3}\Bigr)^2.
+\]
+Multiplying by $\frac{N}{N - 1}$ proves~\eqref{eq:f3-stability} and $\lambda^*_3(n, 1, 1) \le \frac{2 \cdot 3^{n-1}}{3^n - 1}$. Equality is achieved by any affine hyperplane $H \subset \F_3^n$ (which has $\alpha = 1/3$ and meets all $3^{n-1} \cdot 3^{n-1}$ non-parallel lines in $1$ point, out of $3^{n-1}\frac{3^n - 1}{2}$ lines, giving $\frac{2 \cdot 3^{n-1}}{3^n - 1}$).
+
+\emph{Uniqueness of extremizers.} If $p_1 = \frac{2 \cdot 3^{n-1}}{3^n - 1}$, then~\eqref{eq:f3-stability} forces $\alpha = 1/3$ uniquely (since the defect is strictly positive for all $\alpha \neq 1/3$). Case~1 then forces $p_2 = 0$, meaning no line intersects $A$ in exactly $2$ points: whenever $x, y \in A$ are distinct, the third point $2x + 2y = -(x + y)$ of the affine line through $x$ and $y$ must also lie in $A$. Hence $A$ is an affine subspace of $\F_3^n$ of size $3^{n-1}$, i.e., an affine hyperplane.
+\end{proof}
+
+\begin{remark}[Why $U^2$ Fourier closure is uniquely exact at $q = 3$]
+For $q = 2$, line statistics require only $U^1$ (density) control, yielding $\lambda^*_2(n, 1, 1) = \frac{2^{n-1}}{2^n - 1} \to \frac{1}{2}$. For $q = 3$, the indicator $1_{r=1}$ on $\{0, 1, 2, 3\}$ is matched tightly at $\{0, 1, 2, 3\}$ by a cubic polynomial $g(r) = \frac{1}{2} r(r - 2)(r - 3)$, which invokes only $3$-point collinear configurations ($U^2$ Fourier norm). For $q \ge 4$, any polynomial $g$ with $g(1) = 1$, $g(0) = g(q) = 0$, and $g(r) \ge 0$ for all $r \in \{2, \dots, q - 1\}$ must have degree at least $q$ (vanishing at $0, q$ and having even-multiplicity sign changes on $\{2, \dots, q - 1\}$), which inherently invokes $q$-point collinear configurations (Gowers $U^{q-1}$ norm). Thus $q = 3$ occupies a uniquely sharp $U^2$ sweet spot.
+\end{remark}
+
+% ============================================================================
+\section{Proof of Theorem~\ref{thm:quadratic}: \texorpdfstring{$q$}{q}-Ary Multi-Scale Bonferroni--Fourier Hierarchy}
+\label{sec:quadratic}
+
+Fix a prime power $q \ge 2$, integers $d > k \ge 0$, $s = j \cdot q^k < q^d$ ($q \nmid j$), and a subset $A \subseteq \F_q^n$ ($n \ge d + m$). For any $(d + m)$-flat $V \in \Aff_q(n, d + m)$, call a $d$-flat $Q \subseteq V$ \emph{bad} if $|Q \cap A| \neq s$ and define $\rho_V := \Pr_{Q \subseteq V, \dim Q = d}[|Q \cap A| \neq s]$. Define worst-case local bad densities
+\[
+  \rho_{\mathrm{eq}}^{(m)}(n) := \min_{\substack{V \in \Aff_q(n, d+m) \\ |V \cap A| = q^m s}} \rho_V, \qquad
+  \rho_{\mathrm{neq}}^{(m)}(n) := \min_{\substack{V \in \Aff_q(n, d+m) \\ |V \cap A| \neq q^m s}} \rho_V,
+\]
+with $\min \emptyset := 1$, so $1 - \lambda^*_q(n, d, s, A) \ge \min(\rho_{\mathrm{eq}}^{(m)}(n), \rho_{\mathrm{neq}}^{(m)}(n))$.
+
+\subsection{Proof of Theorem~\ref{thm:quadratic}(a): Exact \texorpdfstring{$q$}{q}-Ary Weighted Bonferroni Kernel}
+
+Fix $V \cong \F_q^{d+m}$ with $S := V \cap A$ of size $|S| = q^m s$, and fix $1 \le r \le m$. For each projective point $P = \langle \xi \rangle \in \PG(d + m - 1, q)$, let $m(P) \in \{0, 2, 3, \dots, q\}$ be the number of off-target hyperplanes in the parallel class $P$ ($|H_{\xi, b} \cap S| \neq q^{m-1} s$), set $w(P) := m(P)/q$, and let $\mathcal{N}_V := \{P \in \PG(d + m - 1, q) : w(P) > 0\}$. Note that $w(P) > 0 \iff m(P) \ge 2$ (since $\sum_{b \in \F_q} |H_{\xi, b} \cap S| = q^m s$, it is impossible for exactly one hyperplane in a parallel class to be off-target). By Theorem~\ref{thm:dual-bb}, the total badness weight satisfies
+\begin{equation}
+\label{eq:W-lower}
+  W := \sum_{P \in \mathcal{N}_V} w(P) = \frac{|\mathcal{B}_m(S)|}{q} \ge \frac{q^{d-k} - 1}{q - 1} =: W_{\min},
+  \qquad\text{and}\qquad
+  t := |\mathcal{N}_V| \le \frac{q}{2} W.
+\end{equation}
+For each $L \in \Gr_q(d + m, r)$, let $S_L := \mathbb{P}(L) \cap \mathcal{N}_V$, $s_L := |S_L|$, and let $B_r(L)$ denote the number of cosets $x + L^\perp$ with $|(x + L^\perp) \cap S| \neq q^{m-r} s$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadratic}(a)]
+We check~\eqref{eq:qary-kernel} case by case in $s_L = |S_L|$.
+
+\emph{Case $s_L = 0$:} Both sides of~\eqref{eq:qary-kernel} vanish.
+
+\emph{Case $s_L = 1$ ($S_L = \{P\}$, $P = \langle \gamma \rangle$):} Every $\eta \in L \setminus \F_q \gamma$ lies in a uniform direction, so $\widehat{1_S}(\eta) = 0$. Comparing~\eqref{eq:q-coset-inv} and~\eqref{eq:q-hyp-inv} yields
+\[
+  |(x + L^\perp) \cap S| - q^{m-r} s = q^{-r} \sum_{u \in \F_q^\times} \widehat{1_S}(u\gamma)\,\psi(u\gamma(x))
+  = q^{-(r-1)}\bigl(|H_{\gamma, \gamma(x)} \cap S| - q^{m-1} s\bigr).
+\]
+Hence $x + L^\perp$ is off-target if and only if $H_{\gamma, \gamma(x)}$ is off-target, giving $B_r(L)/q^r = m(P)/q = w(P)$ identically, which equals the right-hand side of~\eqref{eq:qary-kernel}.
+
+\emph{Case $s_L = 2$ ($S_L = \{P_1, P_2\}$, $P_1 = \langle \xi_1 \rangle \neq P_2 = \langle \xi_2 \rangle$):} Since $P_1 \neq P_2$ in $\PG(d + m - 1, q)$, the functionals $\xi_1, \xi_2 \in L$ are linearly independent over $\F_q$, so $(\xi_1(x), \xi_2(x))$ is uniform over $\F_q^2$ as $x$ ranges over $V$. By~\eqref{eq:q-coset-inv}--\eqref{eq:q-hyp-inv},
+\[
+  |(x + L^\perp) \cap S| - q^{m-r} s = q^{-(r-1)}\bigl(f_1(\xi_1(x)) + f_2(\xi_2(x))\bigr),
+\]
+where $f_i(a) := |H_{\xi_i, a} \cap S| - q^{m-1} s$ satisfies $\sum_{a \in \F_q} f_i(a) = 0$ and has support size $m_i := m(P_i) = q\,w(P_i) \in \{2, \dots, q\}$. Let $p_v := |\{a : f_1(a) = v\}|$ and $q_v := |\{b : f_2(b) = -v\}|$ for each $v \in \R \setminus \{0\}$. Because $\sum_a f_i(a) = 0$ and $f_i \not\equiv 0$, $f_i$ takes at least one positive and at least one negative value, so $0 \le p_v \le m_1 - 1$, $\sum_{v \neq 0} p_v = m_1$, $0 \le q_v \le m_2 - 1$, and $\sum_{v \neq 0} q_v = m_2$.
+
+The linear functional $p \mapsto \sum_{v \neq 0} p_v q_v$ over the polytope $\{0 \le p_v \le m_1 - 1,\; \sum p_v = m_1\}$ attains its maximum at an extreme point with one coordinate equal to $m_1 - 1$ and one equal to $1$, where
+\[
+  (m_1 - 1) q_{v_1} + q_{v_2} = (m_1 - 2) q_{v_1} + (q_{v_1} + q_{v_2}) \le (m_1 - 2)(m_2 - 1) + m_2 = (m_1 - 1)(m_2 - 1) + 1.
+\]
+Therefore the number $Z_0$ of zero pairs $(a, b) \in \F_q^2$ with $f_1(a) + f_2(b) = 0$ satisfies $Z_0 = (q - m_1)(q - m_2) + \sum_{v \neq 0} p_v q_v \le (q - m_1)(q - m_2) + (m_1 - 1)(m_2 - 1) + 1$, whence
+\[
+  q^2 - Z_0 \ge (q + 1)(m_1 + m_2) - 2 m_1 m_2 - 2.
+\]
+By the exact algebraic identity (\texttt{qary\_pair\_extremal\_\allowbreak identity} and \texttt{qary\_pair\_extremal\_\allowbreak nonneg})
+\[
+  (q^2 + 1)(m_1 + m_2) - 2 q m_1 m_2 - 2 q = (q - m_1)(q m_2 - 1) + (q - m_2)(q m_1 - 1) \ge 0,
+\]
+dividing by $q^3$ yields
+\[
+  \frac{B_r(L)}{q^r} = \frac{q^2 - Z_0}{q^2} \ge \frac{q - 1}{q^2}\cdot\frac{m_1 + m_2}{q} = (1 - \gamma_q)\bigl(w(P_1) + w(P_2)\bigr),
+\]
+which is precisely~\eqref{eq:qary-kernel} at $s_L = 2$. Sharpness of $\gamma_q$ is witnessed at $m_1 = m_2 = q$ by $f_1 = (q - 1, -1, \dots, -1)$ and $f_2 = (-(q - 1), 1, \dots, 1)$, where $q^2 - Z_0 = 2(q - 1)$ and $B_r(L)/q^r = \frac{2(q - 1)}{q^2} = (1 - \gamma_q)(1 + 1)$ identically.
+
+\emph{Case $s_L \ge 3$:} Every $P \in S_L$ appears in $s_L - 1 \ge 2$ unordered pairs, so the right-hand side of~\eqref{eq:qary-kernel} equals $\bigl(1 - (s_L - 1)\gamma_q\bigr)\sum_{P \in S_L} w(P) \le 0 \le B_r(L)/q^r$, since $\gamma_q = \frac{q^2 - q + 1}{q^2} \ge \frac{3}{4} > \frac{1}{2}$ for all $q \ge 2$ (\texttt{qary\_gamma\_ge\_three\_quarters}, \texttt{qary\_bonferroni\_s\_ge\_3}).
+\end{proof}
+
+Averaging~\eqref{eq:qary-kernel} over $L \in \Gr_q(d + m, r)$ using~\eqref{eq:qc1}--\eqref{eq:qc2}, the identity $\sum_{\{P_1, P_2\} \subseteq \mathcal{N}_V} (w(P_1) + w(P_2)) = (t - 1)W$, and~\eqref{eq:W-lower} ($2(t - 1)W \le q W^2$, \texttt{qary\_pair\_sum\_bound}) yields, for $M_q := \frac{q^{d+m} - 1}{q - 1}$ and $W \in [W_{\min}, M_q]$,
+\begin{equation}
+\label{eq:pr-def}
+\begin{split}
+  p_{\mathrm{neq}}(V, 1) &= \frac{W}{M_q} =: \underline{p}_1(W), \\
+  p_{\mathrm{neq}}(V, r) &\ge c_1^{(q)}(d + m, r)\, W - \frac{q\gamma_q}{2} c_2^{(q)}(d + m, r)\, W^2 =: \underline{p}_r(W) \quad (r \ge 2).
+\end{split}
+\end{equation}
+This drives our unconditional $q$-ary multi-scale hierarchy:
+
+\begin{proposition}[Unconditional $q$-Ary Multi-Scale Hierarchy]
+\label{prop:q-hierarchy}
+For fixed $q \ge 2$, $d > k \ge 0$, and $s = j \cdot q^k < q^d$ ($q \nmid j$), define $\underline{\rho}_{\mathrm{eq}}^{(0)} := 0$, $\underline{\rho}_{\mathrm{neq}}^{(0)} := 1$, and recursively for $m \ge 1$:
+\begin{align}
+  \underline{\rho}_{\mathrm{neq}}^{(m)} &:= \frac{1}{q}\underline{\rho}_{\mathrm{neq}}^{(m-1)} + \frac{q - 1}{q}\min\bigl(\underline{\rho}_{\mathrm{neq}}^{(m-1)},\, \underline{\rho}_{\mathrm{eq}}^{(m-1)}\bigr), \label{eq:q-hier-neq} \\
+  \underline{\rho}_{\mathrm{eq}}^{(m)} &:= \inf_{W \in [W_{\min}, M_q]} \max_{1 \le r \le m}
+  \Bigl(\min\bigl(\underline{\rho}_{\mathrm{neq}}^{(m-r)},\, \underline{\rho}_{\mathrm{eq}}^{(m-r)}\bigr) + \underline{p}_r^{\,+}(W)\,\max\bigl(\underline{\rho}_{\mathrm{neq}}^{(m-r)} - \underline{\rho}_{\mathrm{eq}}^{(m-r)},\, 0\bigr)\Bigr), \label{eq:q-hier-eq}
+\end{align}
+where $\underline{p}_r^{\,+}(W) := \min\bigl(\max(\underline{p}_r(W), 0),\, 1\bigr)$. Then for every $m \ge 0$ and every $n \ge d + m$, $\rho_{\mathrm{eq}}^{(m)}(n) \ge \underline{\rho}_{\mathrm{eq}}^{(m)}$, $\rho_{\mathrm{neq}}^{(m)}(n) \ge \underline{\rho}_{\mathrm{neq}}^{(m)}$, and $\lambda^*_q(n, d, s) \le 1 - \min\bigl(\underline{\rho}_{\mathrm{eq}}^{(m)},\, \underline{\rho}_{\mathrm{neq}}^{(m)}\bigr)$.
+\end{proposition}
+\begin{proof}
+The base $m = 0$ is immediate (an off-target $d$-flat has bad density $1$). Assume the claim for all $0 \le \ell < m$ and fix $V \in \Aff_q(n, d + m)$. If $|V \cap A| \neq q^m s$, then in every parallel class of $q$ hyperplanes of $V$, at least one hyperplane $H$ satisfies $|H \cap A| \neq q^{m-1} s$ (hence $\rho_H \ge \underline{\rho}_{\mathrm{neq}}^{(m-1)}$), while each of the remaining $q - 1$ hyperplanes satisfies $\rho_H \ge \min(\underline{\rho}_{\mathrm{neq}}^{(m-1)}, \underline{\rho}_{\mathrm{eq}}^{(m-1)})$; averaging over $H \subset V$ yields~\eqref{eq:q-hier-neq}. If $|V \cap A| = q^m s$, then for every $1 \le r \le m$, averaging $\rho_U$ over all $(d + m - r)$-flats $U \subset V$ gives
+\[
+  \rho_V \ge \bigl(1 - p_{\mathrm{neq}}(V, r)\bigr)\underline{\rho}_{\mathrm{eq}}^{(m-r)} + p_{\mathrm{neq}}(V, r)\underline{\rho}_{\mathrm{neq}}^{(m-r)}.
+\]
+If $\underline{\rho}_{\mathrm{neq}}^{(m-r)} \ge \underline{\rho}_{\mathrm{eq}}^{(m-r)}$, replacing $p_{\mathrm{neq}}(V, r) \in [0, 1]$ by the smaller quantity $\underline{p}_r^{\,+}(W) \le p_{\mathrm{neq}}(V, r)$ preserves the inequality; if $\underline{\rho}_{\mathrm{neq}}^{(m-r)} < \underline{\rho}_{\mathrm{eq}}^{(m-r)}$, then the right-hand side is at least $\underline{\rho}_{\mathrm{neq}}^{(m-r)} = \min\bigl(\underline{\rho}_{\mathrm{neq}}^{(m-r)}, \underline{\rho}_{\mathrm{eq}}^{(m-r)}\bigr)$. Maximizing over $1 \le r \le m$ and taking the infimum over $W \in [W_{\min}, M_q]$ proves~\eqref{eq:q-hier-eq}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:quadratic}(b)--(c): Closed-Form \texorpdfstring{$q$}{q}-Adic Induction}
+
+Fix $q \ge 2$, $k \ge 1$, $d > k$, and abbreviate $\alpha := \alpha_{q, d, k} = \frac{1 - q^{-(d-k)}}{q - 1} q^{-k}$ and $B := C_q (1 - q^{-(d-k)})^2 q^{-2k}$. Define, for $m \ge 1$,
+\begin{equation}
+\label{eq:q-LR}
+  L_q(m) := (1 - q^{-m})\alpha - B, \qquad
+  R_q(m) := L_q(m) + q^{-m}\Bigl(1 - \bigl((m - 1)(q - 1) + 1\bigr)\alpha + q B\Bigr).
+\end{equation}
+Direct algebra (formalized in Lean~4 as \texttt{qary\_R\_base\_exact} and \texttt{qary\_R\_recurrence\_exact}) verifies
+\begin{equation}
+\label{eq:q-R-rec}
+  R_q(1) = \frac{1}{q}, \qquad
+  R_q(m) = \frac{1}{q} R_q(m - 1) + \frac{q - 1}{q} L_q(m - 1) \quad (\forall m \ge 2).
+\end{equation}
+We split $[W_{\min}, M_q]$ at $W_{\mathrm{split}} := q^{d - 1}$ via two universal lemmas.
+
+\begin{lemma}[Regime~1: Small Weight $W_{\min} \le W \le q^{d-1}$]
+\label{lem:q-reg1}
+For every prime power $q \ge 2$, $k \ge 1$, $d > k$, $m \ge 2$, and every $W \in [W_{\min}, q^{d-1}]$, we have $\underline{p}_m(W) \ge \underline{p}_m(W_{\min}) > L_q(m)$ and $\underline{p}_m(W) \le 1$.
+\end{lemma}
+\begin{proof}
+Since $\underline{p}_m(W)$ is a concave quadratic in $W$, its minimum on $[W_{\min}, q^{d-1}]$ occurs at an endpoint. Moreover, $\underline{p}_m(W) \le c_1^{(q)}(d+m, m)\, q^{d-1} = \frac{q^m - 1}{q^{d+m} - 1} q^{d-1} < \frac{1}{q} < 1$. To show $\underline{p}_m(q^{d-1}) > \underline{p}_m(W_{\min})$, note that $\underline{p}_m(q^{d-1}) - \underline{p}_m(W_{\min}) = (q^{d-1} - W_{\min})\bigl(c_1 - \frac{q\gamma_q}{2} c_2 (q^{d-1} + W_{\min})\bigr)$. Since $W_{\min} = \frac{q^{d-k} - 1}{q - 1} < \frac{q^{d-1}}{q - 1} \le q^{d-1}$ (for $k \ge 1$) and $c_2 / c_1 = \frac{q^{m-1} - 1}{q^{d+m-1} - 1} < q^{-d}$ (\texttt{qary\_c1\_lt\_inv\_qd}),
+\[
+  \frac{q\gamma_q}{2}\frac{c_2}{c_1}\bigl(q^{d-1} + W_{\min}\bigr)
+  < \frac{q^2 - q + 1}{2q} \cdot q^{-d} \cdot \Bigl(q^{d-1} + \frac{q^{d-1}}{q - 1}\Bigr)
+  = \frac{q^2 - q + 1}{2q(q - 1)} < 1
+\]
+for every $q \ge 2$ (\texttt{qary\_regime1\_ratio\_lt\_one}). Finally, at $W = W_{\min}$:
+\[
+  c_1^{(q)}(d + m, m)\, W_{\min} = \frac{q^m - 1}{q^{d+m} - 1} \cdot \frac{q^{d-k} - 1}{q - 1}
+  > \frac{q^m - 1}{q^{d+m}} \cdot \frac{q^{d-k} - 1}{q - 1} = (1 - q^{-m})\alpha,
+\]
+while $c_2^{(q)}(d + m, m) < q^{-2d}$ (applying \texttt{qary\_c1\_lt\_inv\_qd} twice) yields
+\[
+  \frac{q\gamma_q}{2} c_2^{(q)}(d + m, m)\, W_{\min}^2
+  < \frac{q\gamma_q}{2(q - 1)^2}\left(\frac{q^{d-k} - 1}{q^d}\right)^2 = B.
+\]
+Hence $\underline{p}_m(W_{\min}) > (1 - q^{-m})\alpha - B = L_q(m)$.
+\end{proof}
+
+\begin{lemma}[Regime~2: $q$-Adic Scale Coverage for $q^{d-1} \le W \le M_q$]
+\label{lem:q-reg2}
+For every prime power $q \ge 2$, $d \ge 1$, $m \ge 2$, and every $W \in [q^{d-1}, M_q]$, there exists $r \in \{1, \dots, m - 1\}$ such that $\underline{p}_r(W) \in \bigl(\frac{q - 1}{q^3},\, 1\bigr]$.
+\end{lemma}
+\begin{proof}
+Cover $[q^{d-1}, M_q]$ by $[q^{d+m-3}, M_q]$ (for $r = 1$) and the $q$-adic intervals $[q^{d+m-r-2}, q^{d+m-r-1}]$ for $r = 2, \dots, m - 1$, whose union reaches $q^{d-1}$ at $r = m - 1$.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item If $W \ge q^{d+m-3}$ ($r = 1$), then $\underline{p}_1(W) = \frac{W}{M_q} = \frac{(q - 1)W}{q^{d+m} - 1} > \frac{q - 1}{q^3}$ and $\underline{p}_1(W) \le 1$.
+  \item If $q^{d+m-r-2} \le W \le q^{d+m-r-1}$ with $2 \le r \le m - 1$, set $u := c_1^{(q)}(d + m, r)\, W = \frac{q^r - 1}{q^{d+m} - 1} W$. By \texttt{qary\_c2\_lt\_c1\_sq}, $c_2^{(q)}(d + m, r) < c_1^{(q)}(d + m, r)^2$, so
+  \[
+    \underline{p}_r(W) > u - \frac{q\gamma_q}{2} u^2 = u - \frac{q^2 - q + 1}{2q} u^2,
+  \]
+  and $\underline{p}_r(W) \le u < \frac{1}{q} < 1$. Specifically, $u \ge \frac{(q^r - 1)q^{d+m-r-2}}{q^{d+m} - 1} > \frac{q^r - 1}{q^{r+2}} \ge \frac{q^2 - 1}{q^4}$ (since $r \ge 2$) and $u \le \frac{(q^r - 1)q^{d+m-r-1}}{q^{d+m} - 1} < \frac{1}{q}$ (as $(q^r - 1)q^{d+m-r-1} = q^{d+m-1} - q^{d+m-r-1} < \frac{q^{d+m} - 1}{q}$). Since $u - \frac{q^2 - q + 1}{2q} u^2$ is concave in $u$, it suffices to verify its value strictly exceeds $\frac{q - 1}{q^3}$ at both endpoints $u_{\mathrm{lo}} = \frac{q^2 - 1}{q^4}$ and $u_{\mathrm{hi}} = \frac{1}{q}$, which are verified for all $q \ge 2$ in Lean~4 (\texttt{qary\_regime2\_parabola\_at\_ulo} and \texttt{qary\_regime2\_parabola\_at\_uhi}). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadratic}(b)--(c)]
+First check that $m^*(q, k) \ge 2$ whenever ($q \ge 3$ and $k \ge 2$) or ($q = 2$ and $k \ge 4$): at $q = 3$, $\lfloor 29/4 \rfloor = 7$ and $3^2 - 7 = 2$; at $q = 4$, $\lfloor 67/9 \rfloor = 7$ and $4^2 - 7 = 9$; for $q \ge 5$, $\frac{q^3 + q - 1}{(q - 1)^2} = q + 2 + \frac{4q - 3}{(q - 1)^2} < q + 4 \le q^2 - 2$; at $q = 2$, $\lfloor 9/1 \rfloor = 9$ and $2^4 - 9 = 7$.
+
+We prove by induction on $m = 1, \dots, m^*(q, k)$ that $\underline{\rho}_{\mathrm{eq}}^{(m)} \ge L_q(m)$ and $\underline{\rho}_{\mathrm{neq}}^{(m)} \ge R_q(m)$. For every $1 \le m \le m^*(q, k)$, we have $((m - 1)(q - 1) + 1)\alpha < \frac{(m - 1)(q - 1) + 1}{(q - 1)q^k} < 1$, so $R_q(m) > L_q(m)$.
+
+\emph{Base case $m = 1$:} $\underline{\rho}_{\mathrm{neq}}^{(1)} = \frac{1}{q} = R_q(1)$, and $\underline{\rho}_{\mathrm{eq}}^{(1)} = \frac{q^{d-k} - 1}{q^{d+1} - 1} > \frac{q^{d-k} - 1}{q^{d+1}} = \frac{q - 1}{q}\alpha \ge L_q(1)$.
+
+\emph{Inductive step ($2 \le m \le m^*(q, k)$):} Assuming the claim for $1 \le \ell < m$, since $R_q(m - 1) > L_q(m - 1)$ we have $\min(\underline{\rho}_{\mathrm{neq}}^{(m-1)}, \underline{\rho}_{\mathrm{eq}}^{(m-1)}) \ge L_q(m - 1)$, so~\eqref{eq:q-hier-neq} and~\eqref{eq:q-R-rec} yield $\underline{\rho}_{\mathrm{neq}}^{(m)} \ge R_q(m)$. For $\underline{\rho}_{\mathrm{eq}}^{(m)}$, fix $W \in [W_{\min}, M_q]$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item If $W \le q^{d-1}$, scale $r = m$ in~\eqref{eq:q-hier-eq} and Lemma~\ref{lem:q-reg1} give $\underline{p}_m^{\,+}(W) = \underline{p}_m(W) > L_q(m)$.
+  \item If $q^{d-1} \le W \le M_q$, Lemma~\ref{lem:q-reg2} provides $r \in \{1, \dots, m - 1\}$ with $\underline{p}_r^{\,+}(W) \in (\delta_q, 1]$, where $\delta_q := \frac{q - 1}{q^3}$. Set $\ell := m - r \in \{1, \dots, m - 1\}$. If $\underline{\rho}_{\mathrm{neq}}^{(\ell)} < \underline{\rho}_{\mathrm{eq}}^{(\ell)}$, the $r$-th term of~\eqref{eq:q-hier-eq} equals $\underline{\rho}_{\mathrm{neq}}^{(\ell)} \ge R_q(\ell) = L_q(m) + q^{-\ell}\bigl(1 - ((\ell - 1)(q - 1) + 2 - q^{-r})\alpha + q B\bigr) > L_q(m)$. Otherwise $\underline{\rho}_{\mathrm{neq}}^{(\ell)} \ge \underline{\rho}_{\mathrm{eq}}^{(\ell)}$, and monotonicity in $\underline{\rho}_{\mathrm{eq}}^{(\ell)}$, $\underline{\rho}_{\mathrm{neq}}^{(\ell)}$, and $\underline{p}_r^{\,+}(W) \ge \delta_q$ yields
+  \begin{align*}
+    \bigl(1 - \underline{p}_r^{\,+}(W)\bigr)\underline{\rho}_{\mathrm{eq}}^{(\ell)} + \underline{p}_r^{\,+}(W)\underline{\rho}_{\mathrm{neq}}^{(\ell)}
+    &\ge L_q(\ell) + \delta_q\bigl(R_q(\ell) - L_q(\ell)\bigr) \\
+    &= L_q(m) + q^{-\ell}\Bigl[\delta_q\bigl(1 - ((\ell - 1)(q - 1) + 1)\alpha + q B\bigr) \\
+    &\qquad\qquad\qquad\qquad - (1 - q^{-r})\alpha\Bigr].
+  \end{align*}
+  The bracketed term is at least $\delta_q\bigl(1 - ((\ell - 1)(q - 1) + 1 + \delta_q^{-1})\alpha\bigr) \ge 0$, because $\ell \le m - 1 \le m^*(q, k) - 1 = q^k - \lfloor \frac{q^3 + q - 1}{(q - 1)^2}\rfloor - 1$ implies
+  \[
+    (\ell - 1)(q - 1) + 1 + \frac{q^3}{q - 1} \le (q - 1)\Bigl(q^k - \frac{q^3 + q - 1}{(q - 1)^2}\Bigr) + \frac{q^3 + q - 1}{q - 1} = (q - 1)q^k < \alpha^{-1}.
+  \]
+\end{itemize}
+Evaluating Proposition~\ref{prop:q-hierarchy} at $m = m^*(q, k)$ (where $R_q(m^*) > L_q(m^*)$) proves~\eqref{eq:thm4-ub}. Part~(c) follows immediately from~\eqref{eq:cq-lb} and the exact identity
+\[
+  C_q - \frac{q}{2(q - 1)^2(q + 1)} = \frac{q^3 - q^2 + 1}{2q(q - 1)^2(q + 1)}
+\]
+(\texttt{qary\_gap\_leading\_coeff\_identity}).
+\end{proof}
+
+% ============================================================================
+\section{Proof of Theorem~\ref{thm:smallk}: Small-\texorpdfstring{$k$}{k} Closed Form and Concavity Certificates}
+\label{sec:smallk}
+
+\subsection{Proof of Theorem~\ref{thm:smallk}(a): Uniform Dimension-\texorpdfstring{$(d+2)$}{(d+2)} Bound for \texorpdfstring{$k = 1$}{k = 1}}
+
+Fix $q \ge 2$, $d \ge 2$, $k = 1$, and set $a := q^{d-1} \ge q$. In Proposition~\ref{prop:q-hierarchy} at $m = 1$, $\underline{\rho}_{\mathrm{neq}}^{(1)} = \frac{1}{q}$ and $\underline{\rho}_{\mathrm{eq}}^{(1)} = \frac{a - 1}{q^2 a - 1}$. At $m = 2$, $\underline{\rho}_{\mathrm{neq}}^{(2)} = \frac{1}{q^2} + \frac{q - 1}{q}\underline{\rho}_{\mathrm{eq}}^{(1)}$, while for $W \in [W_{\min}, M_q]$ (where $W_{\min} = \frac{a - 1}{q - 1}$ and $M_q = \frac{q^3 a - 1}{q - 1}$) we have the two candidate bounds
+\[
+  g_1(W) := \underline{\rho}_{\mathrm{eq}}^{(1)} + \frac{W}{M_q}\bigl(\underline{\rho}_{\mathrm{neq}}^{(1)} - \underline{\rho}_{\mathrm{eq}}^{(1)}\bigr), \qquad
+  g_2(W) := c_1^{(q)}(d + 2, 2)\, W - \frac{q\gamma_q}{2} c_2^{(q)}(d + 2, 2)\, W^2.
+\]
+Notice that $g_2(W_{\min}) = \frac{(q + 1)(a - 1)}{q^3 a - 1}\bigl(1 - \frac{(q^2 - q + 1)(a - 1)}{2q(q^2 a - 1)}\bigr)$, which is precisely the deficit in~\eqref{eq:thm5a}. Split $[W_{\min}, M_q]$ at the integer point $W_0 := \frac{q a - 1}{q - 1} = \frac{q^d - 1}{q - 1} \in (W_{\min}, M_q)$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item On $[W_{\min}, W_0]$, $g_2$ is concave and $\underline{p}_2(W) \le c_1^{(q)}(d + 2, 2) W_0 = \frac{(q + 1)(q a - 1)}{q^3 a - 1} < \frac{q + 1}{q^2} < 1$, so $g_2(W) \ge \min(g_2(W_{\min}), g_2(W_0))$. Clearing the positive denominator $2q(q - 1)(q^2 a - 1)(q^3 a - 1)$ and substituting $q = u + 2$, $a = q + v$ ($u, v \ge 0$) expresses $g_2(W_0) - g_2(W_{\min})$ as a polynomial in $(u, v)$ with strictly positive integer coefficients (Lean~4: \texttt{thm5\_m2\_g2W0\_gt\_g2min}), proving $g_2(W) \ge g_2(W_{\min})$.
+  \item On $[W_0, M_q]$, $g_1$ is strictly increasing in $W$, so $g_1(W) \ge g_1(W_0) > g_2(W_{\min})$ by the same positive-coefficient expansion in $(u, v)$ (Lean~4: \texttt{thm5\_m2\_g1W0\_gt\_g2min}).
+  \item Likewise, $\underline{\rho}_{\mathrm{neq}}^{(2)} > g_2(W_{\min})$ and $g_2(W_{\min}) > \underline{\rho}_{\mathrm{eq}}^{(1)}$ hold for every $q \ge 2$ and $a \ge q$ (Lean~4: \texttt{thm5\_m2\_rneq2\_gt\_g2min} and \texttt{thm5\_m2\_g2min\_gt\_req1}).
+\end{itemize}
+Proposition~\ref{prop:q-hierarchy} at $m = 2$ therefore yields~\eqref{eq:thm5a} for all $q \ge 2$ and $d \ge 2$. Taking $a = q^{d-1} \to \infty$ gives $\frac{q + 1}{q^3}\bigl(1 - \frac{q^2 - q + 1}{2q^3}\bigr) = \frac{(q + 1)(2q^3 - q^2 + q - 1)}{2q^6}$ (\texttt{thm5\_m2\_asymptotic\_closed\_form}).
+
+\subsection{Proof of Theorem~\ref{thm:smallk}(b): Uniform \texorpdfstring{$d$}{d}-Monotonicity and Concavity Certificates}
+
+To certify uniform bounds valid for \emph{all} $d \ge d_0$ simultaneously, normalize $y := W / M_q \in [y_{\min}(d), 1]$, where $y_{\min}(d) := \frac{q^{d-k} - 1}{q^{d+m} - 1}$. Then
+\[
+  c_1^{(q)}(d + m, r)\, W = \frac{q^r - 1}{q - 1} y, \qquad
+  \frac{q\gamma_q}{2} c_2^{(q)}(d + m, r)\, W^2
+  = \frac{q\gamma_q}{2}\frac{(q^r - 1)(q^{r-1} - 1)}{(q - 1)^2} \cdot \frac{q^{d+m} - 1}{q^{d+m-1} - 1}\, y^2.
+\]
+Two exact monotonicity lemmas (formalized in Lean~4 as \texttt{qary\_ymin\_strictly\_increasing\_in\_d} and \texttt{qary\_ratioD\_strictly\_decreasing}) show that for all $q \ge 2$:
+\begin{enumerate}[label=\textnormal{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $y_{\min}(d)$ is strictly increasing in $d$, so $y_{\min}(d) \ge y_{\min}(d_0)$ for every $d \ge d_0$;
+  \item $R_q(D) := \frac{q^D - 1}{q^{D-1} - 1}$ is strictly decreasing in $D \ge 2$, so $R_q(d + m) \le R_q(d_0 + m)$ for every $d \ge d_0$.
+\end{enumerate}
+Replacing $y_{\min}(d)$ by $y_{\min}(d_0)$ and $R_q(d + m)$ by $R_q(d_0 + m)$ therefore defines a single $d$-independent family of concave quadratic lower bounds $f_r(y) = a_r + b_r y - c_r y^2$ ($c_r \ge 0$, with peak $\underline{p}_r^{\mathrm{uni}}(y) \le \frac{b_p^2}{4 c_p} \le 1$) valid simultaneously for all $d \ge d_0$. By concavity, a finite contiguous rational partition $y_{\min}(d_0) = y_0 < y_1 < \cdots < y_N = 1$ with assigned scales $r_i \in \{1, \dots, m\}$ certifies $\max_r f_r(y) \ge T$ across the \emph{entire continuum} $[y_{\min}(d_0), 1]$ via exact endpoint checks $f_{r_i}(y_{i-1}) \ge T$ and $f_{r_i}(y_i) \ge T$. Table~\ref{tab:certs} summarizes the five $m = 10$ pure-rational certificates constructed by \texttt{verify\_zero\_float.py} ($172$ verified segments) and independently re-certified by adaptive dyadic bisection in \texttt{verify\_independent.py} ($548$ leaves).
+
+\begin{table}[t]
+\centering
+\caption{Summary of pure-rational $m = 10$ concavity certificates for Theorem~\ref{thm:smallk}(b), independently verified by greedy covering (\texttt{verify\_zero\_float.py}) and adaptive dyadic bisection (\texttt{verify\_independent.py}).}
+\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$(q, k)$ & Uniform $d \ge d_0$ & Certified Exact UB & Decimal UB & Greedy Segs & Bisection Leaves & Gap to $c_q(\infty, k)$ \\
+\midrule
+$(3, 1)$ & $d \ge 15$ & $3463 / 4000$ & $0.865750$ & $38$ & $106$ & $\le 0.025561$ \\
+$(3, 2)$ & $d \ge 15$ & $474023 / 500000$ & $0.948046$ & $40$ & $142$ & $\le 0.002834$ \\
+$(4, 1)$ & $d \ge 12$ & $927953 / 1000000$ & $0.927953$ & $38$ & $118$ & $\le 0.009903$ \\
+$(5, 1)$ & $d \ge 10$ & $955251 / 1000000$ & $0.955251$ & $31$ & $101$ & $\le 0.004836$ \\
+$(7, 1)$ & $d \ge 10$ & $244483 / 250000$ & $0.977932$ & $25$ & $81$ & $\le 0.001671$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Formal Verification, Computational Audits, and Open Problems}
+\label{sec:verify}
+
+\subsection{Formal Lean~4.31.0 and Dual Zero-Float Verification Scope}
+
+To maximize transparency, we explicitly delineate what is machine-checked in Lean~4 versus verified in prose and exact rational computation:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Constructive Lean~4.31.0 (\texttt{Lean4/FiniteFieldAffineStats/MainTheorems.lean}):} $40$ theorems (audited in \texttt{AuditAxioms.lean} with zero \texttt{sorry}, zero warnings, zero Mathlib dependencies, and zero \texttt{Classical.choice}, using only \texttt{propext} and \texttt{Quot.sound}) prove the complete algebraic, polynomial, monotonicity, and inductive core across all five theorems, including a self-contained verified bivariate ring reflection engine (\texttt{BExpr.norm\_eval}, \texttt{bexpr\_nonneg\_of\_norm}), the global Poisson refutation product invariant (\texttt{cq\_d0\_beats\_half\_and\_four\_ninths}), the Dual Bose--Burton incidence identities, the exact finite-$n$ cancellation and master degree-$6$ Fourier identity for Theorem~\ref{thm:f3-lines}, the exact $r(L) = 2$ extremal identity for $\gamma_q$, both Regime~1 and Regime~2 parabola inequalities, the closed-form $R_q(m)$ recurrence, all four positive-coefficient degree-$8$/degree-$6$ polynomial certificates for Theorem~\ref{thm:smallk}(a), and both uniform $d$-monotonicity lemmas for Theorem~\ref{thm:smallk}(b). The finite-geometry and harmonic-analysis bridge steps (character orthogonality~\eqref{eq:q-coset-inv}, projective duality + Bose--Burton~\cite{BoseBurton1966}, and averaging over $\Aff_q(n, d)$) are given by complete human-readable proofs in Sections~\ref{sec:prelim}--\ref{sec:smallk}.
+  \item \emph{Dual AST-audited zero-float Python verifiers:} \texttt{verify\_zero\_float.py} ($6/6$ checks PASS) and \texttt{verify\_independent.py} ($4/4$ checks PASS) use strictly Python standard-library exact integer and \texttt{Fraction} arithmetic, self-auditing their ASTs for zero floating-point literals or calls. They exhaustively verify Theorem~\ref{thm:dual-bb} and Theorem~\ref{thm:f3-lines} across all $512$ subsets of $\F_3^2$, all $1{,}820$ $4$-subsets of $\F_4^2$, and all $2{,}925$ $3$-subsets of $\F_3^3$ (confirming the exact $117$ affine-line extremizers), perform an exact Eisenstein-integer $\Z[\omega]$ Fourier--Chrestenson audit in $\F_3^3$, check finite-$n$ Gaussian $q$-binomial sandwiches, and independently certify all five Theorem~\ref{thm:smallk}(b) bounds by two distinct algorithms.
+\end{itemize}
+
+\subsection{Open Problems}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Exact line statistics for $q \ge 4$:} Does $\lambda^*_q(n, 1, s) = \frac{(q - 1)q^{n-1}}{q^n - 1}$ (and hence $\lambda^*_q(1, s) = 1 - \frac{1}{q}$) hold for every prime power $q \ge 4$, every $n \ge 2$, and every $1 \le s \le q - 1$? As noted in Section~\ref{sec:f3-lines}, resolving $q \ge 4$ requires controlling $q$-point collinear configurations via Gowers $U^{q-1}$ norms or higher-order inverse theorems.
+  \item \emph{Breaking $1 - 1/q$ for coprime weights in dimension $d \ge 2$:} For $q \ge 3$ and $q \nmid s$, Theorem~\ref{thm:dual-bb}(b) gives $\lambda^*_q(d, s) \le 1 - \frac{q^d - 1}{q^{d+1} - 1} \to 1 - \frac{1}{q}$, while Theorem~\ref{thm:dichotomy} gives $\lambda^*_q(d, s) \ge c_q(d, 0) \approx 1 - \frac{1}{q} - \frac{1}{q^2}$. Can a $q$-ary self-convolution defect (analogous to~\cite{ErikssonOdd2026} for $q = 2$) break $1 - \frac{1}{q}$ uniformly across all $d \ge 2$ for every $q \ge 3$?
+  \item \emph{Exact second-order constant for $\lambda^*_q(d, j \cdot q^k)$:} Theorem~\ref{thm:quadratic} narrows $\lambda^*_q(d, j \cdot q^k) - c_q(d, k)$ to at most $\frac{q^3 - q^2 + 1}{2q(q - 1)^2(q + 1)} q^{-2k} + O_q(q^{-3k})$. Is $\lambda^*_q(d, j \cdot q^k) = c_q(d, k) + o_d(1)$ for every fixed $q \ge 2$ and $k \ge 1$ (generalizing Xu's conjecture~\cite{Xu2026} from $\F_2$ to all $\F_q$)?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{AAG2024}
+N.~Alon, M.~Axenovich, and J.~Goldwasser,
+\emph{Hypercube statistics},
+arXiv:2410.20498 (2024).
+
+\bibitem{AHKT2020}
+N.~Alon, D.~Hefetz, M.~Krivelevich, and M.~Tyomkyn,
+\emph{Edge-statistics on large graphs},
+Combin.\ Probab.\ Comput.\ \textbf{29} (2020), 163--189.
+
+\bibitem{BoseBurton1966}
+R.~C.~Bose and R.~C.~Burton,
+\emph{A characterization of flat spaces in a finite geometry and the uniqueness of the Hamming and the MacDonald codes},
+J.\ Combin.\ Theory \textbf{1} (1966), 96--104.
+
+\bibitem{CXZ2026}
+T.-W.~Chao, Z.~Xu, and D.~Zakharov,
+\emph{Asymptotically sharp bounds for affine subspace statistics in $\F_2^n$},
+arXiv:2607.25920 (2026).
+
+\bibitem{ErikssonOdd2026}
+L.~Eriksson,
+\emph{Breaking the $1/2$ parity barrier for odd-weight affine subspace statistics in $\F_2^n$},
+AIRR.SCIENCE, \texttt{ARR-2026-0EY32WXTVW8NN8NZ} (2026).
+
+\bibitem{ErikssonEven2026}
+L.~Eriksson,
+\emph{Quadratic-order sharp bounds for even-weight affine subspace statistics in $\F_2^n$ via a multi-scale Bonferroni--Fourier hierarchy},
+AIRR.SCIENCE, \texttt{ARR-2026-6EXR6BCV149TARQD} (2026).
+
+\bibitem{FS2020}
+J.~Fox and L.~Sauermann,
+\emph{A completion of the proof of the edge-statistics conjecture},
+Adv.\ Comb.\ (2020), Paper No.~4, 52~pp.
+
+\bibitem{KST2019}
+M.~Kwan, B.~Sudakov, and T.~Tran,
+\emph{Anticoncentration for subgraph statistics},
+J.\ Lond.\ Math.\ Soc.\ \textbf{99} (2019), 757--777.
+
+\bibitem{Xu2026}
+Z.~Xu,
+\emph{Affine subspace statistics in the hypercube},
+arXiv:2604.04198 (2026).
+\end{thebibliography}
+
+\end{document}

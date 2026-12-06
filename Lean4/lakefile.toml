@@ -1,0 +1,6 @@
+name = "FiniteFieldAffineStats"
+version = "1.0.0"
+defaultTargets = ["FiniteFieldAffineStats"]
+
+[[lean_lib]]
+name = "FiniteFieldAffineStats"

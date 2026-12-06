@@ -1,0 +1,46 @@
+name: CI (Lean 4.31.0 + Dual Zero-Float Python Verifiers)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-verifiers:
+    name: Dual AST-Audited Zero-Float Python Verifiers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run primary zero-float verifier
+        run: python3 verify_zero_float.py
+      - name: Run independent zero-float verifier
+        run: python3 verify_independent.py
+
+  lean4-verification:
+    name: Constructive Lean 4.31.0 Build & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.31.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4.31.0 library and audit axioms
+        working-directory: Lean4
+        run: |
+          lake build
+          lake env lean AuditAxioms.lean > axioms.txt
+          cat axioms.txt
+          if grep -q "Classical.choice" axioms.txt; then
+            echo "ERROR: Classical.choice detected!"
+            exit 1
+          fi
+          if grep -q "sorryAx" axioms.txt; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+          echo "ZERO Classical.choice / ZERO sorryAx VERIFIED!"
